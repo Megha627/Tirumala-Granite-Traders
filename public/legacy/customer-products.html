@@ -16,7 +16,7 @@
 <div class="filter-area"><input id="searchProduct" placeholder="Search granite by name"><select id="categoryFilter">
 <option value="">All Categories</option><option value="Black">Black Granite</option><option value="Grey">Grey Granite</option><option value="White">White Granite</option><option value="Red">Red Granite</option></select>
 <button type="button" onclick="filterProducts()">Search</button><button type="button" onclick="resetProducts()">Reset</button></div>
-<div class="products-grid" id="productsGrid"></div><a href="customer.html" class="back-button">Back to Customer Dashboard</a></main>
+<div class="products-grid" id="productsGrid"></div><a href="/legacy/customer-dashboard.html" class="back-button">Back to Customer Dashboard</a></main>
 <script>
 const products=[
 {name:"Absolute Black",image:"absolute-black.jpeg",category:"Black",price:100},
@@ -32,5 +32,5 @@ function resetProducts(){document.getElementById("searchProduct").value="";docum
 document.getElementById("categoryFilter").addEventListener("change",filterProducts);
 document.getElementById("searchProduct").addEventListener("input",filterProducts);
 const selected=new URLSearchParams(location.search).get("category")||"";if(["Black","Grey","White","Red"].includes(selected))document.getElementById("categoryFilter").value=selected;displayProducts(products.filter(p=>!selected||p.category===selected));
-</script><script>window.location.replace("/products" + window.location.search);</script>
+</script>
 </body></html>
