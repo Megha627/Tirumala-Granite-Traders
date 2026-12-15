@@ -1,19 +1,31 @@
-# Tirumala Granite Traders — React Frontend Only
+# Tirumala Granite Traders
 
-This is a standalone React + Vite frontend. It contains no Express server, backend routes, API proxy, or database connection. The five granite products and their displayed prices are loaded from a local JavaScript catalogue.
+## Granite Trading and Inventory Management Website
 
-## Run the frontend
-1. Extract this folder.
-2. Open the extracted `Tirumala_Granite_Traders_React_Frontend` folder in VS Code.
-3. Open Terminal in that exact folder (the folder containing this `package.json`).
-4. Run `npm install` once.
-5. Run `npm run dev`.
-6. Open the `http://127.0.0.1:5173` address shown by Vite.
+Tirumala Granite Traders is a React-based web application designed to manage granite products, inventory, customer orders and transportation.
 
-## Included
-- React 18 and Vite frontend.
-- Local product images and five-product catalogue.
-- Product details remain hidden until **View Details** is clicked.
-- No backend is needed to view the dashboard and product catalogue.
+### Features
+- Customer dashboard
+- Granite product listing
+- Product search and browsing
+- Order management
+- Inventory management
+- Stock manager dashboard
+- Transport manager dashboard
+- Owner dashboard
 
-If Windows security policy blocks a dependency executable, that is a device-level restriction and cannot be guaranteed away by changing application code.
+### Technologies Used
+- React.js
+- JavaScript
+- HTML
+- CSS
+- Vite
+
+### Installation
+
+1. Clone the repository.
+2. Install dependencies using `npm install`.
+3. Start the development server using `npm run dev`.
+
+### Project
+Tirumala Granite Traders – Granite Trading and Inventory Management System.
