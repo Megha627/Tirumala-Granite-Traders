@@ -7,7 +7,7 @@ document.getElementById("loginForm").addEventListener("submit", function(event) 
     const password = document.getElementById("password").value;
 
     const pages = {
-        customer: "/legacy/customer.html",
+        customer: "/legacy/customer-dashboard.html",
         owner: "/legacy/owner.html",
         stock: "/legacy/stock-manager.html",
         transport: "/legacy/transport-manager.html"
