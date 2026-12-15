@@ -1,0 +1,458 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Routes Management - Tirumala Granite Traders</title>
+    <link rel="stylesheet" href="css/transport-manager.css">
+
+    <style>
+        .routes-page {
+            width: 92%;
+            margin: 30px auto;
+        }
+
+        .routes-page h1 {
+            color: #172E49;
+            margin-bottom: 15px;
+        }
+
+        .routes-page > p {
+            margin-bottom: 30px;
+        }
+
+        .route-form {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 8px #00000015;
+        }
+
+        .route-form h2 {
+            color: #172E49;
+            margin-bottom: 25px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .form-group label {
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font: inherit;
+        }
+
+        .form-group textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .route-form button,
+        .search-area button,
+        .back-button {
+            margin-top: 22px;
+            padding: 12px 20px;
+            background: #172E49;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .search-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 25px 0;
+        }
+
+        .search-area input {
+            flex: 1;
+            min-width: 220px;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        .route-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        .route-table th,
+        .route-table td {
+            padding: 13px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        .route-table th {
+            background: #172E49;
+            color: white;
+        }
+
+        .action-button {
+            padding: 8px 12px;
+            margin: 3px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .edit-button {
+            background: #D9A441;
+        }
+
+        .delete-button {
+            background: #c0392b;
+            color: white;
+        }
+
+        .back-button {
+            display: inline-block;
+            margin-bottom: 25px;
+        }
+
+        @media(max-width: 650px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="routes-page">
+
+    <h1>Routes Management</h1>
+    <p>Create and manage delivery routes for granite transportation.</p>
+
+    <div class="route-form">
+
+        <h2 id="formTitle">Add Delivery Route</h2>
+
+        <form id="routeForm">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="routeId">Route ID</label>
+                    <input type="text" id="routeId"
+                           placeholder="Example: RTE001"
+                           pattern="RTE[0-9]{3,}"
+                           title="Enter an ID like RTE001"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="routeName">Route Name</label>
+                    <input type="text" id="routeName"
+                           minlength="3" maxlength="60" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="source">Source Location</label>
+                    <input type="text" id="source"
+                           minlength="2" maxlength="80" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="destination">Destination Location</label>
+                    <input type="text" id="destination"
+                           minlength="2" maxlength="80" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="distance">Distance (Kilometres)</label>
+                    <input type="number" id="distance"
+                           min="0.1" max="10000" step="0.1" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="estimatedTime">Estimated Travel Time</label>
+                    <input type="text" id="estimatedTime"
+                           placeholder="Example: 3 hours"
+                           minlength="2" maxlength="30" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="routeStatus">Route Status</label>
+                    <select id="routeStatus" required>
+                        <option value="">Select Status</option>
+                        <option>Active</option>
+                        <option>Inactive</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <button type="submit" id="submitButton">Add Route</button>
+            <button type="button" onclick="clearForm()">Clear Form</button>
+
+        </form>
+
+    </div>
+
+    <h2>Delivery Route List</h2>
+
+    <div class="search-area">
+        <input type="text" id="searchRoute"
+               placeholder="Search by Route ID, Name or Destination">
+        <button type="button" onclick="searchRoutes()">Search</button>
+        <button type="button" onclick="resetSearch()">Reset</button>
+    </div>
+
+    <div class="table-wrapper">
+        <table class="route-table">
+            <thead>
+                <tr>
+                    <th>Route ID</th>
+                    <th>Route Name</th>
+                    <th>Source</th>
+                    <th>Destination</th>
+                    <th>Distance (KM)</th>
+                    <th>Estimated Time</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="routeTableBody"></tbody>
+        </table>
+    </div>
+
+    <a href="transport-manager.html" class="back-button">
+        Back to Transport Dashboard
+    </a>
+
+</div>
+
+<script>
+    const ROUTE_KEY = "tirumalaRoutes";
+
+const defaultRoutes = [
+    {
+        id: "RTE001",
+        name: "Hubballi to Dharwad",
+        source: "Hubballi",
+        destination: "Dharwad",
+        distance: 22,
+        time: "45 minutes",
+        status: "Active"
+    },
+    {
+        id: "RTE002",
+        name: "Hubballi to Belagavi",
+        source: "Hubballi",
+        destination: "Belagavi",
+        distance: 100,
+        time: "2 hours",
+        status: "Active"
+    }
+];
+
+let routes;
+
+try {
+    const savedRoutes = localStorage.getItem(ROUTE_KEY);
+    routes = savedRoutes ? JSON.parse(savedRoutes) : defaultRoutes;
+} catch (error) {
+    routes = defaultRoutes;
+}
+
+function saveRoutes() {
+    try {
+        localStorage.setItem(ROUTE_KEY, JSON.stringify(routes));
+    } catch (error) {
+        alert("Unable to save routes: " + error.message);
+    }
+}
+
+    let editIndex = -1;
+
+    const routeForm = document.getElementById("routeForm");
+
+    function displayRoutes(list = routes) {
+        const table = document.getElementById("routeTableBody");
+        table.innerHTML = "";
+
+        list.forEach(route => {
+            const index = routes.indexOf(route);
+            const row = document.createElement("tr");
+
+            [
+                route.id,
+                route.name,
+                route.source,
+                route.destination,
+                route.distance,
+                route.time,
+                route.status
+            ].forEach(value => {
+                const cell = document.createElement("td");
+                cell.textContent = value;
+                row.appendChild(cell);
+            });
+
+            const actionCell = document.createElement("td");
+
+            const editButton = document.createElement("button");
+            editButton.textContent = "Edit";
+            editButton.className = "action-button edit-button";
+            editButton.onclick = () => editRoute(index);
+
+            const deleteButton = document.createElement("button");
+            deleteButton.textContent = "Delete";
+            deleteButton.className = "action-button delete-button";
+            deleteButton.onclick = () => deleteRoute(index);
+
+            actionCell.append(editButton, deleteButton);
+            row.appendChild(actionCell);
+            table.appendChild(row);
+        });
+    }
+
+    routeForm.addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        if (!routeForm.checkValidity()) {
+            routeForm.reportValidity();
+            return;
+        }
+
+        const route = {
+            id: document.getElementById("routeId")
+                .value.trim().toUpperCase(),
+            name: document.getElementById("routeName").value.trim(),
+            source: document.getElementById("source").value.trim(),
+            destination: document.getElementById("destination").value.trim(),
+            distance: Number(document.getElementById("distance").value),
+            time: document.getElementById("estimatedTime").value.trim(),
+            status: document.getElementById("routeStatus").value
+        };
+
+        if (!/^RTE[0-9]{3,}$/.test(route.id)) {
+            alert("Enter a valid Route ID, such as RTE001.");
+            return;
+        }
+
+        if (route.source.toLowerCase() === route.destination.toLowerCase()) {
+            alert("Source and destination must be different.");
+            return;
+        }
+
+        if (!Number.isFinite(route.distance) ||
+            route.distance <= 0 || route.distance > 10000) {
+            alert("Enter a valid distance greater than zero.");
+            return;
+        }
+
+        const duplicate = routes.some((item, index) =>
+            index !== editIndex && item.id === route.id
+        );
+
+        if (duplicate) {
+            alert("This Route ID already exists.");
+            return;
+        }
+
+        if (editIndex === -1) {
+            routes.push(route);
+            alert("Route added successfully!");
+        } else {
+            routes[editIndex] = route;
+            alert("Route updated successfully!");
+        }
+        saveRoutes();
+
+        clearForm();
+        displayRoutes();
+    });
+
+    function editRoute(index) {
+        const route = routes[index];
+
+        document.getElementById("routeId").value = route.id;
+        document.getElementById("routeName").value = route.name;
+        document.getElementById("source").value = route.source;
+        document.getElementById("destination").value = route.destination;
+        document.getElementById("distance").value = route.distance;
+        document.getElementById("estimatedTime").value = route.time;
+        document.getElementById("routeStatus").value = route.status;
+
+        document.getElementById("routeId").readOnly = true;
+
+        editIndex = index;
+        document.getElementById("formTitle").textContent = "Update Route";
+        document.getElementById("submitButton").textContent = "Update Route";
+
+        window.scrollTo({top: 0, behavior: "smooth"});
+    }
+
+    function deleteRoute(index) {
+        if (confirm("Are you sure you want to delete this route?")) {
+            routes.splice(index, 1);
+            clearForm();
+            saveRoutes();
+            displayRoutes();
+            alert("Route deleted successfully!");
+        }
+    }
+
+    function clearForm() {
+        routeForm.reset();
+        document.getElementById("routeId").readOnly = false;
+        editIndex = -1;
+        document.getElementById("formTitle").textContent = "Add Delivery Route";
+        document.getElementById("submitButton").textContent = "Add Route";
+    }
+
+    function searchRoutes() {
+        const value = document.getElementById("searchRoute")
+            .value.trim().toLowerCase();
+
+        const filtered = routes.filter(route =>
+            route.id.toLowerCase().includes(value) ||
+            route.name.toLowerCase().includes(value) ||
+            route.destination.toLowerCase().includes(value)
+        );
+
+        displayRoutes(filtered);
+    }
+
+    function resetSearch() {
+        document.getElementById("searchRoute").value = "";
+        displayRoutes();
+    }
+
+    displayRoutes();
+</script>
+
+</body>
+</html>

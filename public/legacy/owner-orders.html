@@ -1,0 +1,318 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Management - Tirumala Granite Traders</title>
+    <link rel="stylesheet" href="css/owner.css">
+
+    <style>
+        .order-page {
+            width: 95%;
+            margin: 30px auto;
+        }
+
+        .order-page h1 {
+            color: #172E49;
+            margin-bottom: 15px;
+        }
+
+        .order-page p {
+            margin-bottom: 30px;
+        }
+
+        .order-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 25px 0;
+        }
+
+        .order-controls input,
+        .order-controls select {
+            padding: 12px;
+            min-width: 200px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .order-controls button,
+        .back-button {
+            padding: 12px 20px;
+            background: #172E49;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .order-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        .order-table th,
+        .order-table td {
+            padding: 13px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        .order-table th {
+            background: #172E49;
+            color: white;
+        }
+
+        .order-table select {
+            padding: 8px;
+            border-radius: 4px;
+        }
+
+        .save-button {
+            padding: 8px 12px;
+            background: #D9A441;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .back-button {
+            display: inline-block;
+            margin-top: 25px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        @media(max-width: 600px) {
+            .order-controls {
+                flex-direction: column;
+            }
+
+            .order-controls input,
+            .order-controls select,
+            .order-controls button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="order-page">
+
+    <h1>Order Management</h1>
+    <p>View customer orders and manage their order status.</p>
+
+    <div class="order-controls">
+        <input type="text" id="searchOrder"
+               placeholder="Search by Order ID or Customer">
+
+        <select id="statusFilter">
+            <option value="">All Order Status</option>
+            <option value="Pending">Pending</option>
+            <option value="Confirmed">Confirmed</option>
+            <option value="Processing">Processing</option>
+            <option value="Delivered">Delivered</option>
+            <option value="Cancelled">Cancelled</option>
+        </select>
+
+        <button type="button" onclick="searchOrders()">Search</button>
+        <button type="button" onclick="resetOrders()">Reset</button>
+    </div>
+
+    <div class="table-wrapper">
+        <table class="order-table">
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>Customer Name</th>
+                    <th>Granite Product</th>
+                    <th>Quantity</th>
+                    <th>Order Date</th>
+                    <th>Order Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody id="orderTableBody"></tbody>
+        </table>
+    </div>
+
+    <a href="owner.html" class="back-button">
+        Back to Owner Dashboard
+    </a>
+
+</div>
+
+
+<script>
+    const STORAGE_KEY = "tirumalaOrders";
+
+    // Get customer orders saved by the Customer page
+    function getOrders() {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    }
+
+    // Save updated orders
+    function saveOrders(orders) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+    }
+
+    // Display orders in Owner Order Management
+    function displayOrders(list = getOrders()) {
+        const table = document.getElementById("orderTableBody");
+        table.innerHTML = "";
+
+        if (list.length === 0) {
+            const row = document.createElement("tr");
+            const cell = document.createElement("td");
+
+            cell.colSpan = 7;
+            cell.textContent = "No customer orders found.";
+
+            row.appendChild(cell);
+            table.appendChild(row);
+            return;
+        }
+
+        list.forEach(order => {
+            const row = document.createElement("tr");
+
+            const values = [
+                order.orderId || order.id,
+                order.customerName || order.customer,
+                order.product,
+                order.quantity,
+                order.date
+            ];
+
+            values.forEach(value => {
+                const cell = document.createElement("td");
+                cell.textContent = value ?? "";
+                row.appendChild(cell);
+            });
+
+            // Status dropdown
+            const statusCell = document.createElement("td");
+            const statusSelect = document.createElement("select");
+
+            statusSelect.id = "status-" + (order.orderId || order.id);
+
+            ["Pending", "Confirmed", "Processing", "Delivered", "Cancelled"]
+                .forEach(status => {
+                    const option = document.createElement("option");
+                    option.value = status;
+                    option.textContent = status;
+
+                    if ((order.status || "Pending") === status) {
+                        option.selected = true;
+                    }
+
+                    statusSelect.appendChild(option);
+                });
+
+            statusCell.appendChild(statusSelect);
+            row.appendChild(statusCell);
+
+            // Update button
+            const actionCell = document.createElement("td");
+            const updateButton = document.createElement("button");
+
+            updateButton.textContent = "Update";
+            updateButton.className = "save-button";
+
+            updateButton.addEventListener("click", function() {
+                updateStatus(order.orderId || order.id);
+            });
+
+            actionCell.appendChild(updateButton);
+            row.appendChild(actionCell);
+
+            table.appendChild(row);
+        });
+    }
+
+    // Update order status and save it
+    function updateStatus(orderId) {
+        const orders = getOrders();
+
+        const order = orders.find(item =>
+            (item.orderId || item.id) === orderId
+        );
+
+        if (!order) {
+            alert("Order not found!");
+            return;
+        }
+
+        const newStatus =
+            document.getElementById("status-" + orderId).value;
+
+        order.status = newStatus;
+
+        saveOrders(orders);
+
+        alert("Order status updated successfully!");
+
+        searchOrders();
+    }
+
+    // Search by Order ID or Customer Name
+    function searchOrders() {
+        const searchValue = document
+            .getElementById("searchOrder")
+            .value.trim().toLowerCase();
+
+        const selectedStatus =
+            document.getElementById("statusFilter").value;
+
+        const orders = getOrders();
+
+        const filteredOrders = orders.filter(order => {
+            const orderId = (order.orderId || order.id || "").toLowerCase();
+            const customerName =
+                (order.customerName || order.customer || "").toLowerCase();
+
+            const matchesSearch =
+                orderId.includes(searchValue) ||
+                customerName.includes(searchValue);
+
+            const matchesStatus =
+                selectedStatus === "" ||
+                (order.status || "Pending") === selectedStatus;
+
+            return matchesSearch && matchesStatus;
+        });
+
+        displayOrders(filteredOrders);
+    }
+
+    // Reset search and status filter
+    function resetOrders() {
+        document.getElementById("searchOrder").value = "";
+        document.getElementById("statusFilter").value = "";
+
+        displayOrders();
+    }
+
+   
+    // Display saved orders when the page opens
+displayOrders();
+
+// Automatically refresh when another tab changes orders
+window.addEventListener("storage", function(event) {
+    if (event.key === STORAGE_KEY) {
+        displayOrders();
+    }
+});
+</script>
+
+
+</body>
+</html>

@@ -1,0 +1,541 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Management - Tirumala Granite Traders</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 15px;
+            font-family: Arial, sans-serif;
+            background: #E9EDF2;
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: auto;
+            padding: 30px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #172E49;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        h2 {
+            color: #172E49;
+            margin-bottom: 25px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .form-group {
+            margin-bottom: 5px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #172E49;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 15px;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 75px;
+        }
+
+        .form-actions {
+            margin-top: 25px;
+        }
+
+        button {
+            padding: 11px 18px;
+            background: #172E49;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 3px;
+        }
+
+        button:hover {
+            background: #D9A441;
+            color: #172E49;
+        }
+
+        .cancel-btn {
+            background: #777;
+        }
+
+        .search-box {
+            width: 100%;
+            margin: 30px 0 20px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th, td {
+            padding: 13px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #172E49;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f5f5f5;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 25px;
+            color: #172E49;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        @media(max-width: 650px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Customer Management</h1>
+    <p class="subtitle">Tirumala Granite Traders - Owner Portal</p>
+
+    <h2>Add / Update Customer</h2>
+
+    <form id="customerForm">
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label for="customerName">Customer Name</label>
+                <input type="text" id="customerName"
+                       placeholder="Enter customer name"
+                       pattern="[A-Za-z ]{2,60}"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email"
+                       placeholder="Enter email address"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="mobile">Mobile Number</label>
+                <input type="tel" id="mobile"
+                       placeholder="10-digit mobile number"
+                       pattern="[6-9][0-9]{9}"
+                       maxlength="10"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="gender">Gender</label>
+                <select id="gender" required>
+                    <option value="">Select Gender</option>
+                    <option>Male</option>
+                    <option>Female</option>
+                    <option>Other</option>
+                    <option>Prefer not to say</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="address">Address</label>
+                <textarea id="address"
+                          placeholder="Enter customer address"
+                          minlength="5"
+                          required></textarea>
+            </div>
+
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" id="submitBtn">Add Customer</button>
+            <button type="button" class="cancel-btn"
+                    onclick="resetForm()">Clear Form</button>
+        </div>
+
+    </form>
+
+    <h2 style="margin-top:40px;">Customer List</h2>
+
+    <div class="search-box" style="display:flex; gap:10px;">
+    <input type="text" id="searchCustomer"
+           placeholder="Enter customer name or mobile number">
+
+    <button type="button" onclick="searchCustomers()">
+        Search
+    </button>
+
+    <button type="button" onclick="resetSearch()">
+        Reset
+    </button>
+</div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Customer ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Mobile</th>
+                    <th>Gender</th>
+                    <th>Address</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody id="customerTable"></tbody>
+        </table>
+    </div>
+
+    <a href="owner.html" class="back-link">
+        Back to Owner Dashboard
+    </a>
+
+</div>
+
+
+<script>
+    const STORAGE_KEY = "tirumalaCustomers";
+    const REGISTRATION_KEY = "customerDetails";
+
+    let customers = JSON.parse(
+        localStorage.getItem(STORAGE_KEY) || "[]"
+    );
+
+    let editIndex = -1;
+
+    const form = document.getElementById("customerForm");
+
+    // Save customer records
+    function saveCustomers() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(customers));
+    }
+
+    // Import customer registration details
+    function importRegisteredCustomer() {
+        const registeredData = localStorage.getItem(REGISTRATION_KEY);
+
+        if (!registeredData) return;
+
+        const registered = JSON.parse(registeredData);
+
+        // Do not save the customer's password
+        const customer = {
+            id: "",
+            name: registered.name,
+            email: registered.email,
+            mobile: registered.mobile,
+            gender: registered.gender || "",
+            address: registered.address || ""
+        };
+
+        // Check whether this mobile number already exists
+        const existingIndex = customers.findIndex(function(item) {
+            return item.mobile === customer.mobile;
+        });
+
+        if (existingIndex === -1) {
+            let highestNumber = 0;
+
+            customers.forEach(function(item) {
+                const number = Number(
+                    (item.id || "").replace("CUS", "")
+                );
+
+                if (number > highestNumber) {
+                    highestNumber = number;
+                }
+            });
+
+            customer.id =
+                "CUS" + String(highestNumber + 1).padStart(3, "0");
+
+            customers.push(customer);
+        } else {
+            customer.id = customers[existingIndex].id;
+            customers[existingIndex] = customer;
+        }
+
+        saveCustomers();
+    }
+
+    // Add or update customer
+    form.addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        const name = document.getElementById("customerName").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const mobile = document.getElementById("mobile").value.trim();
+        const gender = document.getElementById("gender").value;
+        const address = document.getElementById("address").value.trim();
+
+        if (!/^[A-Za-z ]{2,60}$/.test(name)) {
+            alert("Enter a valid customer name.");
+            return;
+        }
+
+        if (!/^[6-9][0-9]{9}$/.test(mobile)) {
+            alert("Enter a valid 10-digit mobile number.");
+            return;
+        }
+
+        if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            alert("Enter a valid email address.");
+            return;
+        }
+
+        if (!address) {
+            alert("Please enter the customer address.");
+            return;
+        }
+
+        const duplicate = customers.some(function(customer, index) {
+            return customer.mobile === mobile && index !== editIndex;
+        });
+
+        if (duplicate) {
+            alert("This mobile number is already registered.");
+            return;
+        }
+
+        const customer = {
+            id: editIndex === -1
+                ? generateCustomerId()
+                : customers[editIndex].id,
+            name: name,
+            email: email,
+            mobile: mobile,
+            gender: gender,
+            address: address
+        };
+
+        if (editIndex === -1) {
+            customers.push(customer);
+            alert("Customer added successfully!");
+        } else {
+            customers[editIndex] = customer;
+            alert("Customer updated successfully!");
+        }
+
+        saveCustomers();
+        resetForm();
+        displayCustomers();
+    });
+
+    // Generate unique customer ID
+    function generateCustomerId() {
+        let highestNumber = 0;
+
+        customers.forEach(function(customer) {
+            const number = Number(
+                (customer.id || "").replace("CUS", "")
+            );
+
+            if (number > highestNumber) {
+                highestNumber = number;
+            }
+        });
+
+        return "CUS" + String(highestNumber + 1).padStart(3, "0");
+    }
+
+    // Display customers
+    function displayCustomers(list = customers) {
+        const table = document.getElementById("customerTable");
+        table.innerHTML = "";
+
+        if (list.length === 0) {
+            const row = document.createElement("tr");
+            const cell = document.createElement("td");
+
+            cell.colSpan = 7;
+            cell.textContent = "No customers registered yet.";
+
+            row.appendChild(cell);
+            table.appendChild(row);
+            return;
+        }
+
+        list.forEach(function(customer) {
+            const row = document.createElement("tr");
+
+            [
+                customer.id,
+                customer.name,
+                customer.email,
+                customer.mobile,
+                customer.gender,
+                customer.address
+            ].forEach(function(value) {
+                const cell = document.createElement("td");
+                cell.textContent = value || "";
+                row.appendChild(cell);
+            });
+
+            const actions = document.createElement("td");
+
+            const editButton = document.createElement("button");
+            editButton.textContent = "Edit";
+            editButton.type = "button";
+            editButton.onclick = function() {
+                editCustomer(customer.id);
+            };
+
+            const deleteButton = document.createElement("button");
+            deleteButton.textContent = "Delete";
+            deleteButton.type = "button";
+            deleteButton.onclick = function() {
+                deleteCustomer(customer.id);
+            };
+
+            actions.appendChild(editButton);
+            actions.appendChild(deleteButton);
+            row.appendChild(actions);
+
+            table.appendChild(row);
+        });
+    }
+
+    // Edit customer
+    function editCustomer(id) {
+        editIndex = customers.findIndex(function(customer) {
+            return customer.id === id;
+        });
+
+        if (editIndex === -1) return;
+
+        const customer = customers[editIndex];
+
+        document.getElementById("customerName").value = customer.name;
+        document.getElementById("email").value = customer.email;
+        document.getElementById("mobile").value = customer.mobile;
+        document.getElementById("gender").value = customer.gender;
+        document.getElementById("address").value = customer.address;
+
+        document.getElementById("submitBtn").textContent = "Update Customer";
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+    }
+
+    // Delete customer
+    function deleteCustomer(id) {
+        if (confirm("Are you sure you want to delete this customer?")) {
+            customers = customers.filter(function(customer) {
+                return customer.id !== id;
+            });
+
+            saveCustomers();
+            displayCustomers();
+            resetForm();
+
+            alert("Customer deleted successfully!");
+        }
+    }
+
+    // Search customers
+    function searchCustomers() {
+        const search = document.getElementById("searchCustomer")
+            .value.trim().toLowerCase();
+
+        const filtered = customers.filter(function(customer) {
+            return customer.name.toLowerCase().includes(search) ||
+                   customer.mobile.includes(search);
+        });
+
+        displayCustomers(filtered);
+    }
+
+    // Reset search
+    function resetSearch() {
+        document.getElementById("searchCustomer").value = "";
+        displayCustomers();
+    }
+
+    // Reset form
+    function resetForm() {
+        form.reset();
+        editIndex = -1;
+        document.getElementById("submitBtn").textContent = "Add Customer";
+    }
+
+    // Refresh when registration or customer records change in another tab
+    window.addEventListener("storage", function(event) {
+        if (event.key === STORAGE_KEY) {
+            customers = JSON.parse(event.newValue || "[]");
+            displayCustomers();
+        }
+
+        if (event.key === REGISTRATION_KEY) {
+            importRegisteredCustomer();
+            displayCustomers();
+        }
+    });
+
+    // Import registered customer and display all records
+    importRegisteredCustomer();
+    displayCustomers();
+</script>
+
+
+</body>
+</html>

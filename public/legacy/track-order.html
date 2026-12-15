@@ -1,0 +1,276 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Order - Tirumala Granite Traders</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 15px;
+            font-family: Arial, sans-serif;
+            background: #E9EDF2;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+            padding: 30px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #172E49;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        input {
+            flex: 1;
+            min-width: 0;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 15px;
+        }
+
+        button {
+            padding: 12px 22px;
+            background: #172E49;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:hover {
+            background: #D9A441;
+            color: #172E49;
+        }
+
+        .order-details {
+            display: none;
+            margin-top: 25px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+
+        .detail {
+            padding: 12px 5px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .detail strong {
+            display: inline-block;
+            width: 180px;
+            color: #172E49;
+        }
+
+        .status {
+            font-weight: bold;
+            color: #b7791f;
+        }
+
+        .message {
+            text-align: center;
+            color: #c0392b;
+            margin-top: 15px;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 25px;
+            color: #172E49;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        @media(max-width: 550px) {
+            .search-box {
+                flex-direction: column;
+            }
+
+            .detail strong {
+                display: block;
+                width: auto;
+                margin-bottom: 5px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Track Your Order</h1>
+    <p class="subtitle">Tirumala Granite Traders</p>
+
+    <div class="search-box">
+        <input type="text" id="orderId"
+               placeholder="Enter Order ID (Example: ORD001)"
+               pattern="ORD[0-9]{3,}"
+               required>
+
+        <button type="button" onclick="trackOrder()">
+            Search Order
+        </button>
+    </div>
+
+    <p id="message" class="message"></p>
+
+    <div class="order-details" id="orderDetails">
+
+        <h2>Order Details</h2>
+
+        <div class="detail">
+            <strong>Order ID:</strong>
+            <span id="resultId"></span>
+        </div>
+
+        <div class="detail">
+            <strong>Customer Name:</strong>
+            <span id="resultName"></span>
+        </div>
+
+        <div class="detail">
+            <strong>Granite Product:</strong>
+            <span id="resultProduct"></span>
+        </div>
+
+        <div class="detail">
+            <strong>Quantity:</strong>
+            <span id="resultQuantity"></span>
+        </div>
+
+        <div class="detail">
+            <strong>Order Date:</strong>
+            <span id="resultDate"></span>
+        </div>
+
+        <div class="detail">
+            <strong>Delivery Address:</strong>
+            <span id="resultAddress"></span>
+        </div>
+
+        <div class="detail">
+            <strong>Delivery Status:</strong>
+            <span id="resultStatus" class="status"></span>
+        </div>
+
+    </div>
+
+    <a href="customer.html" class="back-link">
+        Back to Customer Dashboard
+    </a>
+
+</div>
+
+<script>
+const ORDER_KEY = "tirumalaOrders";
+const DELIVERY_KEY = "tirumalaDeliveries";
+
+function trackOrder() {
+    const orderId = document.getElementById("orderId")
+        .value.trim().toUpperCase();
+
+    const message = document.getElementById("message");
+    const orderDetails = document.getElementById("orderDetails");
+
+    orderDetails.style.display = "none";
+    message.textContent = "";
+
+    // Validate Order ID
+    if (!/^ORD[0-9]{3,}$/.test(orderId)) {
+        message.textContent =
+            "Please enter a valid Order ID, such as ORD001.";
+        return;
+    }
+
+    // Get customer orders
+    const orders = JSON.parse(
+        localStorage.getItem(ORDER_KEY) || "[]"
+    );
+
+    const order = orders.find(function(item) {
+        return item.orderId === orderId;
+    });
+
+    if (!order) {
+        message.textContent =
+            "Order not found. Please check your Order ID.";
+        return;
+    }
+
+    // Get delivery records
+    const deliveries = JSON.parse(
+        localStorage.getItem(DELIVERY_KEY) || "[]"
+    );
+
+    const delivery = deliveries.find(function(item) {
+        return item.orderId === orderId;
+    });
+
+    // Display order information
+    document.getElementById("resultId").textContent =
+        order.orderId;
+
+    document.getElementById("resultName").textContent =
+        order.customerName;
+
+    document.getElementById("resultProduct").textContent =
+        order.product;
+
+    document.getElementById("resultQuantity").textContent =
+        order.quantity + " " + order.unit;
+
+    document.getElementById("resultDate").textContent =
+        order.date;
+
+    document.getElementById("resultAddress").textContent =
+        order.address;
+
+    // Prefer delivery status when a delivery is assigned
+    document.getElementById("resultStatus").textContent =
+        delivery ? delivery.status : (order.status || "Pending");
+
+    orderDetails.style.display = "block";
+}
+
+// Refresh displayed tracking information if another tab changes orders
+window.addEventListener("storage", function(event) {
+    if (event.key === ORDER_KEY || event.key === DELIVERY_KEY) {
+        const orderId = document.getElementById("orderId").value.trim();
+        if (orderId) {
+            trackOrder();
+        }
+    }
+});
+</script>
+
+
+</body>
+</html>

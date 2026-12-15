@@ -1,0 +1,259 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Manager | Tirumala Granite Traders</title>
+    <link rel="stylesheet" href="css/stock-manager.css">
+</head>
+<body>
+
+    <aside class="sidebar">
+        <h2>TIRUMALA</h2>
+        <p>GRANITE TRADERS</p>
+
+        <nav>
+            <a class="active" href="stock-manager.html">Dashboard</a>
+            <a href="stock-inventory.html">Inventory</a>
+            <a href="stock-management.html">Stock In</a>
+            <a href="stock-products.html">Products</a>
+            <a href="stock-management.html?type=out">Stock Out</a>
+            <a href="index.html">Logout</a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+
+        <header>
+            <div>
+                <h1>Stock Manager Dashboard</h1>
+                <p>Inventory and Stock Management</p>
+            </div>
+            <span>Stock Manager</span>
+        </header>
+
+        <section class="welcome">
+            <h2>Welcome, Stock Manager!</h2>
+            <p>Monitor and manage granite stock efficiently.</p>
+        </section>
+
+        <section class="stats">
+
+    <div class="stat-card">
+        <h3 id="totalProducts">0</h3>
+        <p>Total Granite Products</p>
+    </div>
+
+    <div class="stat-card">
+        <h3 id="totalQuantity">0</h3>
+        <p>Total Stock Quantity</p>
+    </div>
+
+    <div class="stat-card">
+        <h3 id="stockInCount">0</h3>
+        <p>Total Stock In Entries</p>
+    </div>
+
+    <div class="stat-card">
+        <h3 id="stockOutCount">0</h3>
+        <p>Total Stock Out Entries</p>
+    </div>
+
+</section>
+        </section>
+
+        <section class="management">
+
+            <h2>Stock Management</h2>
+
+            <div class="management-grid">
+
+    <div class="management-card">
+        <div class="card-icon">📦</div>
+        <h3>Inventory</h3>
+        <p>View available granite stock and quantities.</p>
+        <button onclick="location.href='stock-inventory.html'">
+            View Inventory
+        </button>
+    </div>
+
+    <div class="management-card">
+        <div class="card-icon">⬇️</div>
+        <h3>Stock In</h3>
+        <p>Record newly received granite stock.</p>
+        <button onclick="location.href='stock-management.html'">
+            Add Stock
+        </button>
+    </div>
+
+    <div class="management-card">
+        <div class="card-icon">🪨</div>
+        <h3>Products</h3>
+        <p>View and manage granite products.</p>
+        <button onclick="location.href='stock-products.html'">
+            View Products
+        </button>
+    </div>
+
+    <div class="management-card">
+        <div class="card-icon">⬆️</div>
+        <h3>Stock Out</h3>
+        <p>Record granite stock sold or dispatched.</p>
+        <button onclick="location.href='stock-management.html?type=out'">
+            Record Stock Out
+        </button>
+    </div>
+
+</div>
+
+            
+        </section>
+
+        <section class="stock-table">
+            <h2>Recent Stock Activity</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Granite Name</th>
+                        <th>Activity</th>
+                        <th>Quantity</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td>Absolute Black</td>
+                        <td>Stock In</td>
+                        <td>50 Slabs</td>
+                        <td>21-11-2026</td>
+                        <td>Received</td>
+                    </tr>
+
+                    <tr>
+                        <td>Black Granite (Cats Eye)</td>
+                        <td>Stock Out</td>
+                        <td>10 Slabs</td>
+                        <td>21-11-2026</td>
+                        <td>Dispatched</td>
+                    </tr>
+
+                    <tr>
+                        <td>White Granite</td>
+                        <td>Stock In</td>
+                        <td>25 Slabs</td>
+                        <td>20-11-2026</td>
+                        <td>Received</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+    </main>
+
+    <script>
+const INVENTORY_KEY = "tirumalaInventory";
+const TRANSACTION_KEY = "tirumalaStockTransactions";
+
+// Get saved inventory
+function getInventory() {
+    try {
+        const data = JSON.parse(localStorage.getItem(INVENTORY_KEY) || "[]");
+        return Array.isArray(data) ? data : [];
+    } catch (error) {
+        return [];
+    }
+}
+
+// Get saved stock transactions
+function getTransactions() {
+    try {
+        const data = JSON.parse(localStorage.getItem(TRANSACTION_KEY) || "[]");
+        return Array.isArray(data) ? data : [];
+    } catch (error) {
+        return [];
+    }
+}
+
+// Update dashboard
+function updateDashboard() {
+
+    const inventory = getInventory();
+    const transactions = getTransactions();
+
+    // Total granite products
+    document.getElementById("totalProducts").textContent =
+        inventory.length;
+
+    // Total available stock quantity
+    const totalQuantity = inventory.reduce(function(total, item) {
+        return total + (Number(item.quantity) || 0);
+    }, 0);
+
+    document.getElementById("totalQuantity").textContent =
+        totalQuantity;
+
+    // Count all Stock In entries
+    const stockIn = transactions.filter(function(record) {
+        return record.type === "Stock In";
+    });
+
+    document.getElementById("stockInCount").textContent =
+        stockIn.length;
+
+    // Count all Stock Out entries
+    const stockOut = transactions.filter(function(record) {
+        return record.type === "Stock Out";
+    });
+
+    document.getElementById("stockOutCount").textContent =
+        stockOut.length;
+
+    // Display recent stock activity
+    const activityTable =
+        document.getElementById("recentStockActivity");
+
+    activityTable.innerHTML = "";
+
+    transactions.slice(0, 5).forEach(function(record) {
+
+        const row = document.createElement("tr");
+
+        const values = [
+            record.product,
+            record.type,
+            record.quantity + " " + record.unit,
+            record.date,
+            record.type === "Stock In" ? "Received" : "Dispatched"
+        ];
+
+        values.forEach(function(value) {
+            const cell = document.createElement("td");
+            cell.textContent = value ?? "";
+            row.appendChild(cell);
+        });
+
+        activityTable.appendChild(row);
+    });
+}
+
+// Load dashboard when page opens
+updateDashboard();
+
+// Refresh if data changes in another tab
+window.addEventListener("storage", function(event) {
+
+    if (
+        event.key === INVENTORY_KEY ||
+        event.key === TRANSACTION_KEY
+    ) {
+        updateDashboard();
+    }
+
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,433 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drivers Management - Tirumala Granite Traders</title>
+    <link rel="stylesheet" href="css/transport-manager.css">
+
+    <style>
+        .drivers-page {
+            width: 92%;
+            margin: 30px auto;
+        }
+
+        .drivers-page h1 {
+            color: #172E49;
+            margin-bottom: 15px;
+        }
+
+        .drivers-page > p {
+            margin-bottom: 30px;
+        }
+
+        .driver-form {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px #00000015;
+            margin-bottom: 30px;
+        }
+
+        .driver-form h2 {
+            color: #172E49;
+            margin-bottom: 25px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .form-group label {
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+
+        .driver-form button,
+        .search-area button,
+        .back-button {
+            margin-top: 22px;
+            padding: 12px 20px;
+            background: #172E49;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .search-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 25px 0;
+        }
+
+        .search-area input {
+            flex: 1;
+            min-width: 220px;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        .driver-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        .driver-table th,
+        .driver-table td {
+            padding: 13px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        .driver-table th {
+            background: #172E49;
+            color: white;
+        }
+
+        .action-button {
+            padding: 8px 12px;
+            margin: 3px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .edit-button {
+            background: #D9A441;
+        }
+
+        .delete-button {
+            background: #c0392b;
+            color: white;
+        }
+
+        .back-button {
+            display: inline-block;
+            margin-bottom: 25px;
+        }
+
+        @media(max-width: 650px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="drivers-page">
+
+    <h1>Drivers Management</h1>
+    <p>Add and manage driver information for granite deliveries.</p>
+
+    <div class="driver-form">
+
+        <h2 id="formTitle">Add Driver</h2>
+
+        <form id="driverForm">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="driverId">Driver ID</label>
+                    <input type="text" id="driverId"
+                           placeholder="Example: DRV001"
+                           pattern="DRV[0-9]{3,}"
+                           title="Enter an ID like DRV001"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="driverName">Driver Name</label>
+                    <input type="text" id="driverName"
+                           pattern="[A-Za-z ]{2,60}"
+                           title="Enter a valid name"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="driverMobile">Mobile Number</label>
+                    <input type="tel" id="driverMobile"
+                           pattern="[6-9][0-9]{9}"
+                           maxlength="10"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="licenseNumber">Driving License Number</label>
+                    <input type="text" id="licenseNumber"
+                           minlength="5" maxlength="20" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="driverStatus">Driver Status</label>
+                    <select id="driverStatus" required>
+                        <option value="">Select Status</option>
+                        <option>Available</option>
+                        <option>On Delivery</option>
+                        <option>Inactive</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <button type="submit" id="submitButton">Add Driver</button>
+            <button type="button" onclick="clearForm()">Clear Form</button>
+
+        </form>
+
+    </div>
+
+    <h2>Driver List</h2>
+
+    <div class="search-area">
+        <input type="text" id="searchDriver"
+               placeholder="Search by Driver ID or Name">
+        <button type="button" onclick="searchDrivers()">Search</button>
+        <button type="button" onclick="resetSearch()">Reset</button>
+    </div>
+
+    <div class="table-wrapper">
+        <table class="driver-table">
+            <thead>
+                <tr>
+                    <th>Driver ID</th>
+                    <th>Driver Name</th>
+                    <th>Mobile Number</th>
+                    <th>License Number</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="driverTableBody"></tbody>
+        </table>
+    </div>
+
+    <a href="transport-manager.html" class="back-button">
+        Back to Transport Dashboard
+    </a>
+
+</div>
+
+<script>
+    const DRIVER_KEY = "tirumalaDrivers";
+
+const defaultDrivers = [
+    {
+        id: "DRV001",
+        name: "Ramesh Kumar",
+        mobile: "9876543210",
+        license: "DL123456",
+        status: "Available"
+    },
+    {
+        id: "DRV002",
+        name: "Suresh Patil",
+        mobile: "8765432109",
+        license: "DL234567",
+        status: "On Delivery"
+    }
+];
+
+let drivers;
+
+try {
+    const savedDrivers = localStorage.getItem(DRIVER_KEY);
+    drivers = savedDrivers ? JSON.parse(savedDrivers) : defaultDrivers;
+} catch (error) {
+    drivers = defaultDrivers;
+}
+
+function saveDrivers() {
+    try {
+        localStorage.setItem(DRIVER_KEY, JSON.stringify(drivers));
+    } catch (error) {
+        alert("Unable to save drivers: " + error.message);
+    }
+}
+
+    let editIndex = -1;
+
+    const driverForm = document.getElementById("driverForm");
+
+    function displayDrivers(list = drivers) {
+        const table = document.getElementById("driverTableBody");
+        table.innerHTML = "";
+
+        list.forEach(driver => {
+            const index = drivers.indexOf(driver);
+            const row = document.createElement("tr");
+
+            const values = [
+                driver.id,
+                driver.name,
+                driver.mobile,
+                driver.license,
+                driver.status
+            ];
+
+            values.forEach(value => {
+                const cell = document.createElement("td");
+                cell.textContent = value;
+                row.appendChild(cell);
+            });
+
+            const actionCell = document.createElement("td");
+
+            const editButton = document.createElement("button");
+            editButton.textContent = "Edit";
+            editButton.className = "action-button edit-button";
+            editButton.onclick = () => editDriver(index);
+
+            const deleteButton = document.createElement("button");
+            deleteButton.textContent = "Delete";
+            deleteButton.className = "action-button delete-button";
+            deleteButton.onclick = () => deleteDriver(index);
+
+            actionCell.append(editButton, deleteButton);
+            row.appendChild(actionCell);
+            table.appendChild(row);
+        });
+    }
+
+    driverForm.addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        if (!driverForm.checkValidity()) {
+            driverForm.reportValidity();
+            return;
+        }
+
+        const driver = {
+            id: document.getElementById("driverId").value.trim().toUpperCase(),
+            name: document.getElementById("driverName").value.trim(),
+            mobile: document.getElementById("driverMobile").value.trim(),
+            license: document.getElementById("licenseNumber").value.trim().toUpperCase(),
+            status: document.getElementById("driverStatus").value
+        };
+
+        if (!/^DRV[0-9]{3,}$/.test(driver.id)) {
+            alert("Enter a valid Driver ID, such as DRV001.");
+            return;
+        }
+
+        if (!/^[A-Za-z ]{2,60}$/.test(driver.name)) {
+            alert("Enter a valid driver name.");
+            return;
+        }
+
+        if (!/^[6-9][0-9]{9}$/.test(driver.mobile)) {
+            alert("Enter a valid 10-digit mobile number.");
+            return;
+        }
+
+        const duplicate = drivers.some((item, index) =>
+            index !== editIndex &&
+            (item.id === driver.id ||
+             item.mobile === driver.mobile ||
+             item.license === driver.license)
+        );
+
+        if (duplicate) {
+            alert("Driver ID, mobile number or license already exists.");
+            return;
+        }
+
+        if (editIndex === -1) {
+            drivers.push(driver);
+            alert("Driver added successfully!");
+        } else {
+            drivers[editIndex] = driver;
+            alert("Driver updated successfully!");
+        }
+        saveDrivers();
+
+        clearForm();
+        displayDrivers();
+    });
+
+    function editDriver(index) {
+        const driver = drivers[index];
+
+        document.getElementById("driverId").value = driver.id;
+        document.getElementById("driverName").value = driver.name;
+        document.getElementById("driverMobile").value = driver.mobile;
+        document.getElementById("licenseNumber").value = driver.license;
+        document.getElementById("driverStatus").value = driver.status;
+
+        document.getElementById("driverId").readOnly = true;
+
+        editIndex = index;
+        document.getElementById("formTitle").textContent = "Update Driver";
+        document.getElementById("submitButton").textContent = "Update Driver";
+
+        window.scrollTo({top: 0, behavior: "smooth"});
+    }
+
+    function deleteDriver(index) {
+        if (confirm("Are you sure you want to delete this driver?")) {
+            drivers.splice(index, 1);
+            saveDrivers();
+            clearForm();
+            displayDrivers();
+            alert("Driver deleted successfully!");
+        }
+    }
+
+    function clearForm() {
+        driverForm.reset();
+        document.getElementById("driverId").readOnly = false;
+        editIndex = -1;
+        document.getElementById("formTitle").textContent = "Add Driver";
+        document.getElementById("submitButton").textContent = "Add Driver";
+    }
+
+    function searchDrivers() {
+        const value = document.getElementById("searchDriver")
+            .value.trim().toLowerCase();
+
+        const filtered = drivers.filter(driver =>
+            driver.id.toLowerCase().includes(value) ||
+            driver.name.toLowerCase().includes(value)
+        );
+
+        displayDrivers(filtered);
+    }
+
+    function resetSearch() {
+        document.getElementById("searchDriver").value = "";
+        displayDrivers();
+    }
+
+    displayDrivers();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,534 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Management - Tirumala Granite Traders</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 15px;
+            font-family: Arial, sans-serif;
+            background: #E9EDF2;
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: auto;
+            padding: 30px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #172E49;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        h2 {
+            color: #172E49;
+            margin-bottom: 22px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #172E49;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 15px;
+        }
+
+        button {
+            padding: 11px 18px;
+            margin: 4px;
+            background: #172E49;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #D9A441;
+            color: #172E49;
+        }
+
+        .form-actions {
+            margin-top: 25px;
+        }
+
+        .search-area {
+    display: grid;
+    grid-template-columns: minmax(250px, 2fr) auto auto minmax(160px, 1fr) auto;
+    gap: 12px;
+    margin: 30px 0 20px;
+    align-items: center;
+}
+
+.search-area input,
+.search-area select {
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+}
+
+.search-area button {
+    height: 44px;
+    white-space: nowrap;
+    margin: 0;
+}
+
+        .search-area input {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 850px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 13px;
+            text-align: left;
+            border: 1px solid #ddd;
+        }
+
+        th {
+            background: #172E49;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f5f5f5;
+        }
+
+        .in-stock {
+            color: green;
+            font-weight: bold;
+        }
+
+        .low-stock {
+            color: #b7791f;
+            font-weight: bold;
+        }
+
+        .out-stock {
+            color: red;
+            font-weight: bold;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 25px;
+            color: #172E49;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+       @media(max-width: 650px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .search-area {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .search-area input {
+        grid-column: 1 / -1;
+    }
+}
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Inventory Management</h1>
+    <p class="subtitle">Tirumala Granite Traders - Owner Portal</p>
+
+    <h2>Add / Update Inventory</h2>
+
+    <form id="inventoryForm">
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label for="productId">Product ID</label>
+                <input type="text" id="productId"
+                       placeholder="Example: PRD001"
+                       pattern="PRD[0-9]{3,}"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="productName">Granite Product Name</label>
+                <input type="text" id="productName"
+                       placeholder="Enter product name"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="category">Category</label>
+                <select id="category" required>
+                    <option value="">Select Category</option>
+                    <option>Black Granite</option>
+                    <option>White Granite</option>
+                    <option>Brown Granite</option>
+                    <option>Other Granite</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="quantity">Available Stock</label>
+                <input type="number" id="quantity"
+                       min="0" step="1"
+                       placeholder="Enter stock quantity"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="unit">Unit</label>
+                <select id="unit" required>
+                    <option value="">Select Unit</option>
+                    <option>Slabs</option>
+                    <option>Square Feet</option>
+                    <option>Pieces</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="minimumStock">Minimum Stock Level</label>
+                <input type="number" id="minimumStock"
+                       min="0" step="1"
+                       placeholder="Enter minimum stock level"
+                       required>
+            </div>
+
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" id="submitBtn">Add Inventory</button>
+            <button type="button" onclick="resetForm()">Clear Form</button>
+        </div>
+
+    </form>
+
+    <h2 style="margin-top:40px;">Inventory Details</h2>
+
+    <div class="search-area">
+        <input type="text" id="searchInput"
+               placeholder="Search by product ID or name">
+
+        <button type="button" onclick="searchInventory()">Search</button>
+        <button type="button" onclick="resetSearch()">Reset</button>
+
+        <select id="statusFilter">
+            <option value="All">All Stock Status</option>
+            <option value="In Stock">In Stock</option>
+            <option value="Low Stock">Low Stock</option>
+            <option value="Out of Stock">Out of Stock</option>
+        </select>
+
+        <button type="button" onclick="filterInventory()">Filter</button>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Product ID</th>
+                    <th>Product Name</th>
+                    <th>Category</th>
+                    <th>Available Stock</th>
+                    <th>Unit</th>
+                    <th>Minimum Stock</th>
+                    <th>Stock Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody id="inventoryTable"></tbody>
+        </table>
+    </div>
+
+    <a href="owner.html" class="back-link">
+        Back to Owner Dashboard
+    </a>
+
+</div>
+
+<script>
+    const STORAGE_KEY = "tirumalaInventory";
+
+    // Load inventory from browser storage
+    let inventory = JSON.parse(
+        localStorage.getItem(STORAGE_KEY) || "[]"
+    );
+
+    let editIndex = -1;
+
+    const form = document.getElementById("inventoryForm");
+
+    // Save inventory
+    function saveInventory() {
+        localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify(inventory)
+        );
+    }
+
+    // Calculate stock status
+    function getStockStatus(item) {
+        if (Number(item.quantity) === 0) {
+            return "Out of Stock";
+        }
+
+        if (Number(item.quantity) <= Number(item.minimumStock)) {
+            return "Low Stock";
+        }
+
+        return "In Stock";
+    }
+
+    // Add or update inventory
+    form.addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        const productId = document.getElementById("productId")
+            .value.trim().toUpperCase();
+
+        const productName = document.getElementById("productName")
+            .value.trim();
+
+        const category = document.getElementById("category").value;
+        const quantity = Number(document.getElementById("quantity").value);
+        const unit = document.getElementById("unit").value;
+
+        const minimumStock = Number(
+            document.getElementById("minimumStock").value
+        );
+
+        if (!/^PRD[0-9]{3,}$/.test(productId)) {
+            alert("Enter a valid Product ID, such as PRD001.");
+            return;
+        }
+
+        if (!productName) {
+            alert("Enter a product name.");
+            return;
+        }
+
+        if (!Number.isInteger(quantity) || quantity < 0) {
+            alert("Stock quantity must be a non-negative whole number.");
+            return;
+        }
+
+        if (!Number.isInteger(minimumStock) || minimumStock < 0) {
+            alert("Minimum stock must be a non-negative whole number.");
+            return;
+        }
+
+        const duplicate = inventory.some((item, index) =>
+            item.productId === productId && index !== editIndex
+        );
+
+        if (duplicate) {
+            alert("This Product ID already exists.");
+            return;
+        }
+
+        const item = {
+            productId,
+            productName,
+            category,
+            quantity,
+            unit,
+            minimumStock
+        };
+
+        if (editIndex === -1) {
+            inventory.push(item);
+            alert("Inventory added successfully!");
+        } else {
+            inventory[editIndex] = item;
+            alert("Inventory updated successfully!");
+        }
+
+        saveInventory();
+        resetForm();
+        displayInventory();
+    });
+
+    // Display inventory
+    function displayInventory(list = inventory) {
+        const table = document.getElementById("inventoryTable");
+        table.innerHTML = "";
+
+        list.forEach(item => {
+            const row = document.createElement("tr");
+
+            const values = [
+                item.productId,
+                item.productName,
+                item.category,
+                item.quantity,
+                item.unit,
+                item.minimumStock
+            ];
+
+            values.forEach(value => {
+                const cell = document.createElement("td");
+                cell.textContent = value;
+                row.appendChild(cell);
+            });
+
+            const status = getStockStatus(item);
+            const statusCell = document.createElement("td");
+
+            statusCell.textContent = status;
+
+            statusCell.className =
+                status === "In Stock" ? "in-stock" :
+                status === "Low Stock" ? "low-stock" : "out-stock";
+
+            row.appendChild(statusCell);
+
+            const actions = document.createElement("td");
+
+            const editButton = document.createElement("button");
+            editButton.textContent = "Edit";
+            editButton.onclick = () => editInventory(item.productId);
+
+            const deleteButton = document.createElement("button");
+            deleteButton.textContent = "Delete";
+            deleteButton.onclick = () => deleteInventory(item.productId);
+
+            actions.appendChild(editButton);
+            actions.appendChild(deleteButton);
+
+            row.appendChild(actions);
+            table.appendChild(row);
+        });
+    }
+
+    // Edit inventory
+    function editInventory(id) {
+        editIndex = inventory.findIndex(item => item.productId === id);
+
+        const item = inventory[editIndex];
+
+        document.getElementById("productId").value = item.productId;
+        document.getElementById("productName").value = item.productName;
+        document.getElementById("category").value = item.category;
+        document.getElementById("quantity").value = item.quantity;
+        document.getElementById("unit").value = item.unit;
+        document.getElementById("minimumStock").value = item.minimumStock;
+
+        document.getElementById("submitBtn").textContent = "Update Inventory";
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // Delete inventory
+    function deleteInventory(id) {
+        if (confirm("Are you sure you want to delete this inventory record?")) {
+            inventory = inventory.filter(item => item.productId !== id);
+
+            saveInventory();
+            displayInventory();
+            resetForm();
+
+            alert("Inventory record deleted!");
+        }
+    }
+
+    // Search inventory
+    function searchInventory() {
+        const search = document.getElementById("searchInput")
+            .value.trim().toLowerCase();
+
+        const filtered = inventory.filter(item =>
+            item.productId.toLowerCase().includes(search) ||
+            item.productName.toLowerCase().includes(search)
+        );
+
+        displayInventory(filtered);
+    }
+
+    // Reset search
+    function resetSearch() {
+        document.getElementById("searchInput").value = "";
+        document.getElementById("statusFilter").value = "All";
+
+        displayInventory();
+    }
+
+    // Filter inventory
+    function filterInventory() {
+        const status = document.getElementById("statusFilter").value;
+
+        const filtered = inventory.filter(item =>
+            status === "All" || getStockStatus(item) === status
+        );
+
+        displayInventory(filtered);
+    }
+
+    // Reset form
+    function resetForm() {
+        form.reset();
+        editIndex = -1;
+
+        document.getElementById("submitBtn").textContent = "Add Inventory";
+    }
+
+    // Refresh inventory if another tab changes it
+    window.addEventListener("storage", function(event) {
+        if (event.key === STORAGE_KEY) {
+            inventory = JSON.parse(event.newValue || "[]");
+            displayInventory();
+        }
+    });
+
+    // Initial display
+    displayInventory();
+</script>
+
+
+</body>
+</html>

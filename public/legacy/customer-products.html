@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Granite Products - Tirumala Granite Traders</title><link rel="stylesheet" href="css/customer.css">
+<style>
+.products-page{width:min(94%,1200px);margin:28px auto;padding:0 8px}
+.filter-area{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 24px;align-items:center}
+.filter-area input,.filter-area select{padding:11px;border:1px solid #ccc;border-radius:6px;min-width:180px;max-width:260px}
+.products-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,300px));justify-content:start;gap:18px}
+.product-card{background:#fff;padding:14px;border-radius:10px;box-shadow:0 2px 8px #0002;overflow:hidden;min-width:0}
+.product-card img{display:block;width:100%;height:150px;max-height:150px;object-fit:cover;object-position:center;border-radius:7px}
+.product-card h3{margin:12px 0 8px;font-size:1.05rem}
+.product-card p{margin:7px 0;color:#596579}
+.back-button{display:inline-block;margin-top:26px;padding:11px 18px;background:#172E49;color:#fff;text-decoration:none;border-radius:5px}
+@media(max-width:650px){.products-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}.products-page{width:96%}.product-card img{height:140px;max-height:140px}}
+</style>
+</head><body><main class="products-page"><h1>Our Granite Products</h1><p>Choose from our five available granite varieties.</p>
+<div class="filter-area"><input id="searchProduct" placeholder="Search granite by name"><select id="categoryFilter">
+<option value="">All Categories</option><option value="Black">Black Granite</option><option value="Grey">Grey Granite</option><option value="White">White Granite</option><option value="Red">Red Granite</option></select>
+<button type="button" onclick="filterProducts()">Search</button><button type="button" onclick="resetProducts()">Reset</button></div>
+<div class="products-grid" id="productsGrid"></div><a href="customer.html" class="back-button">Back to Customer Dashboard</a></main>
+<script>
+const products=[
+{name:"Absolute Black",image:"absolute-black.jpeg",category:"Black",price:100},
+{name:"Black Granite (Cats Eye)",image:"cats-eye-black.jpeg",category:"Black",price:120},
+{name:"Grey Granite",image:"grey-granite.jpeg",category:"Grey",price:110},
+{name:"White Granite",image:"white-granite.jpeg",category:"White",price:130},
+{name:"Red Granite (Rajashree)",image:"red-rajashree.jpeg",category:"Red",price:125}
+];
+function displayProducts(list){const grid=document.getElementById("productsGrid");grid.innerHTML="";if(!list.length){grid.textContent="No matching granite products found.";return;}
+list.forEach(p=>{const card=document.createElement("article");card.className="product-card";const img=document.createElement("img");img.src="images/"+p.image;img.alt=p.name;const h=document.createElement("h3");h.textContent=p.name;const cat=document.createElement("p");cat.textContent="Category: "+p.category+" Granite";const price=document.createElement("p");price.textContent="Price: ₹"+p.price+" / sq.ft";card.append(img,h,cat,price);grid.appendChild(card);});}
+function filterProducts(){const q=document.getElementById("searchProduct").value.trim().toLowerCase();const c=document.getElementById("categoryFilter").value;displayProducts(products.filter(p=>(!c||p.category===c)&&p.name.toLowerCase().includes(q)));}
+function resetProducts(){document.getElementById("searchProduct").value="";document.getElementById("categoryFilter").value="";displayProducts(products);}
+document.getElementById("categoryFilter").addEventListener("change",filterProducts);
+document.getElementById("searchProduct").addEventListener("input",filterProducts);
+const selected=new URLSearchParams(location.search).get("category")||"";if(["Black","Grey","White","Red"].includes(selected))document.getElementById("categoryFilter").value=selected;displayProducts(products.filter(p=>!selected||p.category===selected));
+</script><script>window.location.replace("/products" + window.location.search);</script>
+</body></html>

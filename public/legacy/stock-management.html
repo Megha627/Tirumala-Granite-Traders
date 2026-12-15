@@ -1,0 +1,409 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Management - Tirumala Granite Traders</title>
+    <link rel="stylesheet" href="css/stock-manager.css">
+
+    <style>
+        body {
+            margin: 0;
+            background: #E9EDF2;
+            font-family: Arial, sans-serif;
+        }
+
+        main {
+            width: 100%;
+            min-height: 100vh;
+            padding: 35px 45px;
+            box-sizing: border-box;
+        }
+
+        h1, h2 {
+            color: #172E49;
+        }
+
+        .stock-container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin: 30px 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .stock-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 9px;
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-size: 15px;
+        }
+
+        .stock-button {
+            margin-top: 25px;
+            padding: 13px 28px;
+            background: #172E49;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .stock-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        .stock-table th,
+        .stock-table td {
+            padding: 14px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        .stock-table th {
+            background: #172E49;
+            color: white;
+        }
+
+        @media(max-width: 650px) {
+            main {
+                padding: 20px;
+            }
+
+            .stock-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stock-container {
+                padding: 18px;
+                overflow-x: auto;
+            }
+        }
+
+
+/* Space below main heading */
+main h1 {
+    margin-bottom: 15px;
+}
+
+/* Space below description */
+main > p {
+    margin-bottom: 45px;
+    line-height: 1.6;
+}
+
+/* Space inside stock form section */
+.stock-container {
+    margin-top: 0;
+    margin-bottom: 40px;
+    padding: 35px;
+}
+
+/* Space between section heading and form fields */
+.stock-container h2 {
+    margin-bottom: 30px;
+}
+
+/* Space between form fields */
+.stock-grid {
+    row-gap: 28px;
+}
+
+    </style>
+</head>
+
+<body>
+
+<main>
+    <h1>Stock Management</h1>
+    <p>Manage granite stock entries and stock issues.</p>
+
+    <div class="stock-container">
+        <h2>Stock In / Stock Out</h2>
+
+        <form id="stockForm">
+            <div class="stock-grid">
+
+                <div class="form-group">
+                    <label for="product">Select Product</label>
+                    <select id="product" required>
+                        <option value="">Select Granite Product</option>
+                        <option value="Absolute Black">Absolute Black</option>
+                        <option value="Black Granite (Cats Eye)">Black Granite (Cats Eye)</option>
+                        <option value="Grey Granite">Grey Granite</option>
+                        <option value="White Granite">White Granite</option>
+                        <option value="Red Granite (Rajashree)">Red Granite (Rajashree)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="stockType">Stock Type</label>
+                    <select id="stockType" required>
+                        <option value="">Select Stock Type</option>
+                        <option value="Stock In">Stock In</option>
+                        <option value="Stock Out">Stock Out</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="stockQuantity">Quantity</label>
+                    <input type="number" id="stockQuantity"
+                           min="1" step="1"
+                           placeholder="Enter quantity" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="stockDate">Date</label>
+                    <input type="date" id="stockDate" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="stockUnit">Unit</label>
+                    <select id="stockUnit" required>
+                        <option value="">Select Unit</option>
+                        <option value="Slabs">Slabs</option>
+                        <option value="Square Feet">Square Feet</option>
+                        <option value="Pieces">Pieces</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="stockReason">Reason / Description</label>
+                    <input type="text" id="stockReason"
+                           placeholder="Enter reason" required>
+                </div>
+
+            </div>
+
+            <button type="submit" class="stock-button">
+                Submit Stock Entry
+            </button>
+        </form>
+    </div>
+
+    <div class="stock-container">
+        <h2>Stock Activity History</h2>
+
+        <table class="stock-table">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Stock Type</th>
+                    <th>Quantity</th>
+                    <th>Unit</th>
+                    <th>Date</th>
+                    <th>Reason</th>
+                </tr>
+            </thead>
+
+            <tbody id="stockList">
+                <!-- Stock records will appear here -->
+            </tbody>
+        </table>
+    </div>
+
+    <a href="stock-manager.html">Back to Stock Manager Dashboard</a>
+</main>
+
+<script>
+const stockForm = document.getElementById("stockForm");
+const stockList = document.getElementById("stockList");
+
+const INVENTORY_KEY = "tirumalaInventory";
+const TRANSACTION_KEY = "tirumalaStockTransactions";
+
+// Load shared inventory
+function getInventory() {
+    return JSON.parse(localStorage.getItem(INVENTORY_KEY) || "[]");
+}
+
+// Save updated inventory
+function saveInventory(inventory) {
+    localStorage.setItem(INVENTORY_KEY, JSON.stringify(inventory));
+}
+
+// Load stock activity history
+function getTransactions() {
+    return JSON.parse(localStorage.getItem(TRANSACTION_KEY) || "[]");
+}
+
+// Display stock activity history
+function displayStockHistory() {
+    const transactions = getTransactions();
+    stockList.innerHTML = "";
+
+    transactions.forEach(function(record) {
+        const row = document.createElement("tr");
+
+        [
+            record.product,
+            record.type,
+            record.quantity,
+            record.unit,
+            record.date,
+            record.reason
+        ].forEach(function(value) {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.appendChild(cell);
+        });
+
+        stockList.prepend(row);
+    });
+}
+
+// Automatically select Stock Out when opened from Stock Out menu
+const urlParams = new URLSearchParams(window.location.search);
+
+if (urlParams.get("type") === "out") {
+    document.getElementById("stockType").value = "Stock Out";
+}
+
+stockForm.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const productName = document.getElementById("product").value.trim();
+    const allowedProducts = [
+        "Absolute Black",
+        "Black Granite (Cats Eye)",
+        "Grey Granite",
+        "White Granite",
+        "Red Granite (Rajashree)"
+    ];
+    if (!allowedProducts.includes(productName)) {
+        alert("Please select one of the five available granite products.");
+        return;
+    }
+    const type = document.getElementById("stockType").value;
+    const quantityValue = document.getElementById("stockQuantity").value;
+    const date = document.getElementById("stockDate").value;
+    const unit = document.getElementById("stockUnit").value;
+    const reason = document.getElementById("stockReason").value.trim();
+
+    const quantity = Number(quantityValue);
+
+    // Required field validation
+    if (!productName || !type || !quantityValue || !date || !unit || !reason) {
+        alert("Please fill in all fields.");
+        return;
+    }
+
+    // Quantity validation
+    if (!Number.isInteger(quantity) || quantity <= 0) {
+        alert("Please enter a valid positive whole-number quantity.");
+        return;
+    }
+
+    // Date validation
+    const selectedDate = new Date(date + "T00:00:00");
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    if (Number.isNaN(selectedDate.getTime()) || selectedDate > today) {
+        alert("Please select a valid date that is not in the future.");
+        return;
+    }
+
+    // Find the product in shared inventory
+    const inventory = getInventory();
+
+    const inventoryItem = inventory.find(function(item) {
+        return item.productName.trim().toLowerCase() === productName.toLowerCase();
+    });
+
+    if (!inventoryItem) {
+        alert("This product is not available in Owner Inventory. Please add it there first.");
+        return;
+    }
+
+    // Check that the unit matches the inventory unit
+    if (inventoryItem.unit !== unit) {
+        alert("Selected unit does not match the unit in Owner Inventory: " + inventoryItem.unit);
+        return;
+    }
+
+    const currentStock = Number(inventoryItem.quantity);
+
+    // Stock Out validation
+    if (type === "Stock Out" && quantity > currentStock) {
+        alert("Insufficient stock! Available quantity: " + currentStock);
+        return;
+    }
+
+    // Update inventory quantity
+    if (type === "Stock In") {
+        inventoryItem.quantity = currentStock + quantity;
+    } else if (type === "Stock Out") {
+        inventoryItem.quantity = currentStock - quantity;
+    } else {
+        alert("Please select a valid stock type.");
+        return;
+    }
+
+    // Save updated inventory
+    saveInventory(inventory);
+
+    // Create transaction record
+    const newRecord = {
+        product: productName,
+        type: type,
+        quantity: quantity,
+        unit: unit,
+        date: date,
+        reason: reason
+    };
+
+    const transactions = getTransactions();
+    transactions.unshift(newRecord);
+
+    localStorage.setItem(TRANSACTION_KEY, JSON.stringify(transactions));
+
+    // Refresh history
+    displayStockHistory();
+
+    alert(
+        type + " recorded successfully!\n" +
+        "Updated available stock: " + inventoryItem.quantity + " " + unit
+    );
+
+    stockForm.reset();
+
+    // Keep today's date in the form
+    document.getElementById("stockDate").value =
+        today.getFullYear() + "-" +
+        String(today.getMonth() + 1).padStart(2, "0") + "-" +
+        String(today.getDate()).padStart(2, "0");
+});
+
+// Display saved history when the page opens
+displayStockHistory();
+
+// Update inventory if it changes in another browser tab
+window.addEventListener("storage", function(event) {
+    if (event.key === INVENTORY_KEY) {
+        // Inventory is read again whenever a stock entry is submitted.
+    }
+});
+</script>
+
+</body>
+</html>

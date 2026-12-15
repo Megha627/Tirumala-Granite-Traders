@@ -1,0 +1,393 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Place Order - Tirumala Granite Traders</title>
+
+    <link rel="stylesheet" href="css/customer.css">
+
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #E9EDF2;
+            font-family: Arial, sans-serif;
+        }
+
+        main {
+            width: 100%;
+            min-height: 100vh;
+            padding: 35px 45px;
+            box-sizing: border-box;
+        }
+
+        h1, h2 {
+            color: #172E49;
+        }
+
+        .order-container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin: 35px 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .order-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 9px;
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-size: 15px;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 85px;
+        }
+
+        .order-button {
+            margin-top: 25px;
+            padding: 13px 28px;
+            background: #172E49;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .order-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .order-table th,
+        .order-table td {
+            padding: 14px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        .order-table th {
+            background: #172E49;
+            color: white;
+        }
+
+        @media(max-width: 650px) {
+            main {
+                padding: 20px;
+            }
+
+            .order-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .order-container {
+                padding: 18px;
+                overflow-x: auto;
+            }
+        }
+
+
+/* Main heading spacing */
+main h1 {
+    margin-bottom: 18px;
+}
+
+/* Description spacing */
+main > p {
+    margin-top: 0;
+    margin-bottom: 50px;
+    line-height: 1.6;
+}
+
+/* Order form section spacing */
+.order-container {
+    margin-top: 0;
+    margin-bottom: 40px;
+    padding: 35px;
+}
+
+/* Space below Customer Order Form heading */
+.order-container h2 {
+    margin-top: 0;
+    margin-bottom: 35px;
+}
+
+/* Space between form fields */
+.order-grid {
+    row-gap: 28px;
+}
+
+    </style>
+</head>
+
+<body>
+
+<main>
+    <h1>Place Your Order</h1>
+    <p>Order your preferred granite products from Tirumala Granite Traders.</p>
+
+    <div class="order-container">
+        <h2>Customer Order Form</h2>
+
+        <form id="orderForm">
+            <div class="order-grid">
+
+                <div class="form-group">
+                    <label for="customerName">Customer Name</label>
+                    <input type="text" id="customerName"
+                           placeholder="Enter customer name"
+                           maxlength="60" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Contact Number</label>
+                    <input type="tel" id="phone"
+                           placeholder="Enter 10-digit mobile number"
+                           maxlength="10" pattern="[6-9][0-9]{9}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="orderProduct">Select Granite Product</label>
+                    <select id="orderProduct" required>
+<option value="">Select Product</option>
+<option value="Absolute Black">Absolute Black - ₹100 / sq.ft</option>
+<option value="Black Granite (Cats Eye)">Black Granite (Cats Eye) - ₹120 / sq.ft</option>
+<option value="Grey Granite">Grey Granite - ₹110 / sq.ft</option>
+<option value="White Granite">White Granite - ₹130 / sq.ft</option>
+<option value="Red Granite (Rajashree)">Red Granite (Rajashree) - ₹125 / sq.ft</option>
+</select>
+                </div>
+
+                <div class="form-group">
+                    <label for="orderQuantity">Quantity</label>
+                    <input type="number" id="orderQuantity"
+                           min="1" step="1"
+                           placeholder="Enter quantity" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="orderUnit">Unit</label>
+                    <select id="orderUnit" required><option value="Square Feet">Square Feet</option></select>
+                </div>
+
+                <div class="form-group">
+                    <label for="paymentMethod">Payment Method</label>
+                    <select id="paymentMethod" required><option value="">Select Payment Method</option><option>Cash</option><option>Bank Transfer</option></select>
+                </div>
+
+                <div class="form-group">
+                    <label for="orderDate">Order Date</label>
+                    <input type="date" id="orderDate" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="deliveryAddress">Delivery Address</label>
+                    <textarea id="deliveryAddress"
+                              placeholder="Enter complete delivery address"
+                              maxlength="250" required></textarea>
+                </div>
+
+            </div>
+
+            <button type="submit" class="order-button">
+                Place Order
+            </button>
+        </form>
+    </div>
+
+    <div class="order-container">
+        <h2>My Order History</h2>
+
+        <table class="order-table">
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Product</th>
+                    <th>Quantity</th>
+                    <th>Unit</th>
+                    <th>Order Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody id="orderList">
+            </tbody>
+        </table>
+    </div>
+
+    <a href="customer.html">Back to Customer Dashboard</a>
+</main>
+
+<script>
+const orderForm = document.getElementById("orderForm");
+const orderList = document.getElementById("orderList");
+
+const STORAGE_KEY = "tirumalaOrders";
+
+// Get saved orders
+function getOrders() {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+}
+
+// Save orders
+function saveOrders(orders) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+}
+
+// Generate unique Order ID
+function generateOrderId() {
+    const orders = getOrders();
+
+    let highestNumber = 0;
+
+    orders.forEach(function(order) {
+        const number = Number(order.orderId.replace("ORD", ""));
+
+        if (number > highestNumber) {
+            highestNumber = number;
+        }
+    });
+
+    return "ORD" + String(highestNumber + 1).padStart(3, "0");
+}
+
+// Set today's date
+const today = new Date();
+
+const todayString =
+    today.getFullYear() + "-" +
+    String(today.getMonth() + 1).padStart(2, "0") + "-" +
+    String(today.getDate()).padStart(2, "0");
+
+document.getElementById("orderDate").value = todayString;
+document.getElementById("orderDate").max = todayString;
+
+// Display saved orders in Customer Order History
+function displayOrders() {
+    const orders = getOrders();
+
+    orderList.innerHTML = "";
+
+    orders.forEach(function(order) {
+        const row = document.createElement("tr");
+
+        const values = [
+            order.orderId,
+            order.customerName,
+            order.product,
+            order.quantity,
+            order.unit,
+            order.date,
+            order.status
+        ];
+
+        values.forEach(function(value) {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.appendChild(cell);
+        });
+
+        orderList.appendChild(row);
+    });
+}
+
+// Place new order
+orderForm.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const name = document.getElementById("customerName").value.trim();
+    const phone = document.getElementById("phone").value.trim();
+    const product = document.getElementById("orderProduct").value;
+    const quantityValue = document.getElementById("orderQuantity").value;
+    const unit = "Square Feet";
+    const payment = document.getElementById("paymentMethod").value;
+    const date = document.getElementById("orderDate").value;
+    const address = document.getElementById("deliveryAddress").value.trim();
+
+    const quantity = Number(quantityValue);
+
+    // Required field validation
+    if (!name || !phone || !product || !quantityValue ||
+        !unit || !payment || !date || !address) {
+        alert("Please fill in all required fields.");
+        return;
+    }
+
+    // Name validation
+    if (!/^[A-Za-z ]{2,60}$/.test(name)) {
+        alert("Enter a valid customer name.");
+        return;
+    }
+
+    // Mobile validation
+    if (!/^[6-9][0-9]{9}$/.test(phone)) {
+        alert("Enter a valid 10-digit mobile number.");
+        return;
+    }
+
+    // Quantity validation
+    if (!Number.isInteger(quantity) || quantity <= 0) {
+        alert("Enter a valid positive whole-number quantity.");
+        return;
+    }
+
+    // Date validation
+    if (date > todayString) {
+        alert("Order date cannot be in the future.");
+        return;
+    }
+
+    // Create order object
+    const newOrder = {
+        orderId: generateOrderId(),
+        customerName: name,
+        phone: phone,
+        product: product,
+        quantity: quantity,
+        unit: unit,
+        payment: payment,
+        date: date,
+        address: address,
+        status: "Pending"
+    };
+
+    // Save order
+    const orders = getOrders();
+    orders.unshift(newOrder);
+    saveOrders(orders);
+
+    // Refresh order history
+    displayOrders();
+
+    alert("Order placed successfully! Order ID: " + newOrder.orderId);
+
+    orderForm.reset();
+    document.getElementById("orderDate").value = todayString;
+});
+
+// Show previously saved orders when page opens
+displayOrders();
+</script>
+</body>
+</html>

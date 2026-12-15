@@ -1,0 +1,241 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delivery History - Tirumala Granite Traders</title>
+    <link rel="stylesheet" href="css/transport-manager.css">
+
+    <style>
+        .history-page {
+            width: 92%;
+            margin: 30px auto;
+        }
+
+        .history-page h1 {
+            color: #172E49;
+            margin-bottom: 15px;
+        }
+
+        .history-page > p {
+            margin-bottom: 30px;
+        }
+
+        .search-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 25px 0;
+        }
+
+        .search-area input,
+        .search-area select {
+            padding: 12px;
+            min-width: 200px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .search-area input {
+            flex: 1;
+        }
+
+        .search-area button,
+        .back-button {
+            padding: 12px 20px;
+            background: #172E49;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        .history-table th,
+        .history-table td {
+            padding: 14px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        .history-table th {
+            background: #172E49;
+            color: white;
+        }
+
+        .back-button {
+            display: inline-block;
+            margin-top: 25px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="history-page">
+
+    <h1>Delivery History</h1>
+    <p>View and track the history of customer deliveries.</p>
+
+    <div class="search-area">
+
+        <input type="text" id="searchDelivery"
+               placeholder="Search by Delivery ID, Order ID or Customer">
+
+        <select id="statusFilter">
+            <option value="">All Delivery Status</option>
+            <option value="Pending">Pending</option>
+            <option value="In Transit">In Transit</option>
+            <option value="Delivered">Delivered</option>
+            <option value="Cancelled">Cancelled</option>
+        </select>
+
+        <button type="button" onclick="searchDeliveries()">Search</button>
+        <button type="button" onclick="resetSearch()">Reset</button>
+
+    </div>
+
+    <div class="table-wrapper">
+        <table class="history-table">
+            <thead>
+                <tr>
+                    <th>Delivery ID</th>
+                    <th>Order ID</th>
+                    <th>Customer Name</th>
+                    <th>Driver</th>
+                    <th>Vehicle Number</th>
+                    <th>Delivery Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody id="historyTableBody"></tbody>
+        </table>
+    </div>
+
+    <a href="transport-manager.html" class="back-button">
+        Back to Transport Dashboard
+    </a>
+
+</div>
+
+
+<script>
+    const STORAGE_KEY = "tirumalaDeliveries";
+
+    // Get saved delivery records
+    function getDeliveries() {
+        const saved = JSON.parse(
+            localStorage.getItem(STORAGE_KEY) || "[]"
+        );
+
+        // Convert saved delivery fields to the names used by this page
+        return saved.map(function(delivery) {
+            return {
+                id: delivery.deliveryId,
+                order: delivery.orderId,
+                customer: delivery.customer,
+                driver: delivery.driver,
+                vehicle: delivery.vehicle,
+                date: delivery.date,
+                status: delivery.status
+            };
+        });
+    }
+
+    // Display delivery records
+    function displayDeliveries(list = getDeliveries()) {
+        const table = document.getElementById("historyTableBody");
+        table.innerHTML = "";
+
+        if (list.length === 0) {
+            const row = document.createElement("tr");
+            const cell = document.createElement("td");
+
+            cell.colSpan = 7;
+            cell.textContent = "No delivery records available.";
+
+            row.appendChild(cell);
+            table.appendChild(row);
+            return;
+        }
+
+        list.forEach(function(delivery) {
+            const row = document.createElement("tr");
+
+            [
+                delivery.id,
+                delivery.order,
+                delivery.customer,
+                delivery.driver,
+                delivery.vehicle,
+                delivery.date,
+                delivery.status
+            ].forEach(function(value) {
+                const cell = document.createElement("td");
+                cell.textContent = value || "";
+                row.appendChild(cell);
+            });
+
+            table.appendChild(row);
+        });
+    }
+
+    // Search by Delivery ID, Order ID or Customer Name
+    function searchDeliveries() {
+        const value = document.getElementById("searchDelivery")
+            .value.trim().toLowerCase();
+
+        const selectedStatus =
+            document.getElementById("statusFilter").value;
+
+        const deliveries = getDeliveries();
+
+        const filtered = deliveries.filter(function(delivery) {
+            const matchesSearch =
+                delivery.id.toLowerCase().includes(value) ||
+                delivery.order.toLowerCase().includes(value) ||
+                delivery.customer.toLowerCase().includes(value);
+
+            const matchesStatus =
+                selectedStatus === "" ||
+                delivery.status === selectedStatus;
+
+            return matchesSearch && matchesStatus;
+        });
+
+        displayDeliveries(filtered);
+    }
+
+    // Reset search and status filter
+    function resetSearch() {
+        document.getElementById("searchDelivery").value = "";
+        document.getElementById("statusFilter").value = "";
+        displayDeliveries();
+    }
+
+    // Automatically refresh when deliveries change in another tab
+    window.addEventListener("storage", function(event) {
+        if (event.key === STORAGE_KEY) {
+            searchDeliveries();
+        }
+    });
+
+    // Show saved delivery records when page opens
+    displayDeliveries();
+</script>
+
+
+</body>
+</html>

@@ -1,0 +1,223 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transport Manager | Tirumala Granite Traders</title>
+    <link rel="stylesheet" href="css/transport-manager.css">
+</head>
+<body>
+
+    <aside class="sidebar">
+        <h2>TIRUMALA</h2>
+        <p>GRANITE TRADERS</p>
+
+        <nav>
+            <a class="active" href="transport-manager.html">Dashboard</a>
+            <a href="delivery-management.html">Deliveries</a>
+            <a href="vehicles.html">Assign Vehicle</a>
+            <a href="drivers.html">Drivers</a>
+            <a href="routes.html">Routes</a>
+            <a href="delivery-history.html">Delivery History</a>
+            <a href="index.html">Logout</a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+
+        <header>
+            <div>
+                <h1>Transport Manager Dashboard</h1>
+                <p>Delivery and Transportation Management</p>
+            </div>
+            <span>Transport Manager</span>
+        </header>
+
+        <section class="welcome">
+            <h2>Welcome, Transport Manager!</h2>
+            <p>Manage granite deliveries, vehicles and drivers efficiently.</p>
+        </section>
+
+        <section class="stats">
+
+    <div class="stat-card">
+        <h3 id="totalDeliveries">0</h3>
+        <p>Total Deliveries</p>
+    </div>
+
+    <div class="stat-card">
+        <h3 id="pendingDeliveries">0</h3>
+        <p>Pending Deliveries</p>
+    </div>
+
+    <div class="stat-card">
+        <h3 id="completedDeliveries">0</h3>
+        <p>Completed Deliveries</p>
+    </div>
+
+    <div class="stat-card">
+        <h3 id="availableVehicles">0</h3>
+        <p>Available Vehicles</p>
+    </div>
+
+</section>
+
+        <section class="management">
+
+    <h2>Transport Management</h2>
+
+    <div class="management-grid">
+
+        <div class="management-card">
+            <div class="card-icon">🚚</div>
+            <h3>Deliveries</h3>
+            <p>View and manage customer delivery orders.</p>
+            <button onclick="location.href='delivery-management.html'">
+                View Deliveries
+            </button>
+        </div>
+
+        <div class="management-card">
+            <div class="card-icon">🚛</div>
+            <h3>Assign Vehicle</h3>
+            <p>Assign suitable vehicles to customer orders.</p>
+            <button onclick="location.href='vehicles.html'">
+                Assign Vehicle
+            </button>
+        </div>
+
+        <div class="management-card">
+            <div class="card-icon">👨‍✈️</div>
+            <h3>Drivers</h3>
+            <p>View and manage driver information.</p>
+            <button onclick="location.href='drivers.html'">
+                Manage Drivers
+            </button>
+        </div>
+
+        <div class="management-card">
+            <div class="card-icon">📍</div>
+            <h3>Routes</h3>
+            <p>Manage delivery routes and destinations.</p>
+            <button onclick="location.href='routes.html'">
+                Manage Routes
+            </button>
+        </div>
+
+    </div>
+
+</section>
+
+        <section class="delivery-table">
+
+            <h2>Recent Deliveries</h2>
+
+            <table>
+    <thead>
+        <tr>
+            <th>Delivery ID</th>
+            <th>Customer</th>
+            <th>Destination</th>
+            <th>Vehicle</th>
+            <th>Route</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+
+    <tbody id="recentDeliveries">
+    </tbody>
+</table>
+        </section>
+
+    </main>
+<script>
+
+const DELIVERY_KEY = "tirumalaDeliveries";
+
+function getDeliveries() {
+    try {
+        const data = JSON.parse(
+            localStorage.getItem(DELIVERY_KEY) || "[]"
+        );
+
+        return Array.isArray(data) ? data : [];
+
+    } catch (error) {
+        return [];
+    }
+}
+
+function updateTransportDashboard() {
+
+    const deliveries = getDeliveries();
+    const vehicles = JSON.parse(
+    localStorage.getItem("tirumalaVehicles") || "[]"
+);
+
+document.getElementById("availableVehicles").textContent =
+    vehicles.filter(vehicle => vehicle.status === "Available").length;
+
+    // Total deliveries
+    document.getElementById("totalDeliveries").textContent =
+        deliveries.length;
+
+    // Pending deliveries
+    const pending = deliveries.filter(function(delivery) {
+        return delivery.status === "Pending";
+    });
+
+    document.getElementById("pendingDeliveries").textContent =
+        pending.length;
+
+    // Completed deliveries
+    const completed = deliveries.filter(function(delivery) {
+        return delivery.status === "Delivered";
+    });
+
+    document.getElementById("completedDeliveries").textContent =
+        completed.length;
+
+    // Recent deliveries
+    const table = document.getElementById("recentDeliveries");
+
+    table.innerHTML = "";
+
+    deliveries.slice(0, 5).forEach(function(delivery) {
+
+        const row = document.createElement("tr");
+
+        const values = [
+            delivery.deliveryId,
+            delivery.customer,
+            delivery.destination,
+            delivery.vehicle,
+            delivery.route,
+            delivery.status
+        ];
+
+        values.forEach(function(value) {
+            const cell = document.createElement("td");
+            cell.textContent = value || "";
+            row.appendChild(cell);
+        });
+
+        table.appendChild(row);
+    });
+}
+
+// Load dashboard
+updateTransportDashboard();
+
+// Refresh when delivery records change in another tab
+window.addEventListener("storage", function(event) {
+
+    if (event.key === DELIVERY_KEY) {
+        updateTransportDashboard();
+    }
+
+});
+
+</script>
+</body>
+</html>

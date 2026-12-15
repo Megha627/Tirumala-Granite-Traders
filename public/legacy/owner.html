@@ -1,0 +1,173 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Owner Dashboard | Tirumala Granite Traders</title>
+    <link rel="stylesheet" href="css/owner.css">
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <h2>TIRUMALA</h2>
+        <p>GRANITE TRADERS</p>
+
+        <nav>
+            <a class="active" href="owner.html">Dashboard</a>
+            <a href="owner-products.html">Products</a>
+            <a href="owner-customers.html">Customers</a>
+            <a href="owner-inventory.html">Inventory</a>
+            <a href="owner-orders.html">Orders</a>
+            <a href="owner-settings.html">Settings</a>
+            <a href="index.html">Logout</a>
+        </nav>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header>
+            <div>
+                <h1>Owner Dashboard</h1>
+                <p>Business Overview and Management</p>
+            </div>
+            <span>Owner / Admin</span>
+        </header>
+
+        <!-- WELCOME -->
+        <section class="welcome">
+            <h2>Welcome, Admin!</h2>
+            <p>Manage your granite business from one place.</p>
+        </section>
+
+        
+
+            
+<!-- STATISTICS -->
+<section class="stats">
+
+    <div class="stat-card">
+        <h3 id="totalProducts">5</h3>
+        <p>Total Products</p>
+    </div>
+
+    <div class="stat-card">
+        <h3 id="totalCustomers">0</h3>
+        <p>Total Customers</p>
+    </div>
+
+    <div class="stat-card">
+        <h3 id="totalOrders">0</h3>
+        <p>Total Orders</p>
+    </div>
+
+</section>
+
+
+        <!-- BUSINESS MANAGEMENT -->
+        <section class="management">
+
+            <h2>Business Management</h2>
+
+            <div class="management-grid">
+
+                <div class="management-card">
+                    <div class="card-icon">📦</div>
+                    <h3>Product Management</h3>
+                    <p>Add, edit and manage granite products.</p>
+                    <button onclick="window.location.href='owner-products.html'">
+                        Manage Products
+                    </button>
+                </div>
+
+                <div class="management-card">
+                    <div class="card-icon">👥</div>
+                    <h3>Customer Management</h3>
+                    <p>View and manage customer information.</p>
+                    <button onclick="window.location.href='owner-customers.html'">
+                        View Customers
+                    </button>
+                </div>
+
+                <div class="management-card">
+                    <div class="card-icon">🏬</div>
+                    <h3>Inventory Management</h3>
+                    <p>Monitor granite stock and availability.</p>
+                    <button onclick="window.location.href='owner-inventory.html'">
+                        Manage Inventory
+                    </button>
+                </div>
+
+                <div class="management-card">
+                    <div class="card-icon">🛒</div>
+                    <h3>Order Management</h3>
+                    <p>View and manage customer orders.</p>
+                    <button onclick="window.location.href='owner-orders.html'">
+                        View Orders
+                    </button>
+                </div>
+
+                
+
+                <div class="management-card">
+                    <div class="card-icon">⚙️</div>
+                    <h3>Business Settings</h3>
+                    <p>Manage your business information.</p>
+                    <button onclick="window.location.href='owner-settings.html'">
+                        Open Settings
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+<script>
+    function updateDashboard() {
+
+        // Read saved project data
+        const products = JSON.parse(
+            localStorage.getItem("tirumalaProducts") || "[]"
+        );
+
+        const customers = JSON.parse(
+            localStorage.getItem("tirumalaCustomers") || "[]"
+        );
+
+        const orders = JSON.parse(
+            localStorage.getItem("tirumalaOrders") || "[]"
+        );
+
+        // Count the original 12 catalogue products
+        const defaultProductNames = ["Absolute Black", "Black Granite (Cats Eye)", "Grey Granite", "White Granite", "Red Granite (Rajashree)"];
+
+        const allProductNames = new Set(
+            defaultProductNames.map(name => name.toLowerCase())
+        );
+
+        products.forEach(product => {
+            allProductNames.add(product.name.toLowerCase());
+        });
+}
+
+    // Update when the dashboard opens
+    updateDashboard();
+
+    // Refresh when data changes in another browser tab
+    window.addEventListener("storage", function(event) {
+        if (
+            event.key === "tirumalaProducts" ||
+            event.key === "tirumalaCustomers" ||
+            event.key === "tirumalaOrders"
+        ) {
+            updateDashboard();
+        }
+    });
+</script>
+
+
+</body>
+</html>

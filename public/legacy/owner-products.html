@@ -1,0 +1,419 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Management - Tirumala Granite Traders</title>
+    <link rel="stylesheet" href="css/owner.css">
+    <style>
+        
+/* Main page layout */
+body {
+    margin: 0;
+    padding: 0;
+    background: #E9EDF2;
+    font-family: Arial, sans-serif;
+}
+
+main {
+    width: 100%;
+    min-height: 100vh;
+    box-sizing: border-box;
+    padding: 35px 45px !important;
+}
+
+/* Page heading */
+main > h1 {
+    color: #172E49;
+    margin: 0 0 10px;
+}
+
+main > p {
+    margin: 0 0 30px;
+    color: #555;
+}
+
+/* Form and product list containers */
+.form-container {
+    width: 100%;
+    box-sizing: border-box;
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    margin-bottom: 35px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+/* Form heading spacing */
+.form-container h2 {
+    color: #172E49;
+    margin: 0 0 25px;
+}
+
+/* Form layout */
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 9px;
+    font-weight: bold;
+    color: #333;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    box-sizing: border-box;
+    font-size: 15px;
+}
+
+/* Add product button */
+.product-submit {
+    margin-top: 25px;
+    padding: 13px 28px;
+    background: #172E49;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+/* Product table */
+.product-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+}
+
+.product-table th,
+.product-table td {
+    padding: 15px;
+    border: 1px solid #ddd;
+    text-align: left;
+}
+
+.product-table th {
+    background: #172E49;
+    color: white;
+}
+
+/* Responsive design */
+@media(max-width: 650px) {
+    main {
+        padding: 20px !important;
+    }
+
+    .form-container {
+        padding: 18px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .product-table {
+        font-size: 13px;
+    }
+}
+
+    </style>
+</head>
+<body>
+
+    <main style="padding: 30px;">
+        <h1>Product Management</h1>
+        <p>Manage granite products and their details.</p>
+
+        <div class="form-container">
+            <h2>Add New Product</h2>
+
+            <form id="productForm">
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="productName">Product Name</label>
+                        <input type="text" id="productName"
+                               placeholder="Enter product name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="category">Category</label>
+                        <select id="category" required><option value="">Select Category</option><option value="Black Granite">Black Granite</option><option value="Grey Granite">Grey Granite</option><option value="White Granite">White Granite</option><option value="Red Granite">Red Granite</option></select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="price">Price (₹ per sq.ft)</label>
+                        <input type="number" id="price"
+                               placeholder="Enter price" min="1" step="0.01" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="quantity">Stock Quantity</label>
+                        <input type="number" id="quantity"
+                               placeholder="Enter quantity" min="0" step="1" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="unit">Unit</label>
+                        <select id="unit" required><option value="Square Feet">Square Feet</option></select>
+                    </div>
+
+                </div>
+
+                <button type="submit" class="product-submit">
+                    Add Product
+                </button>
+            </form>
+        </div>
+
+        <div class="form-container">
+            <h2>Product List</h2>
+            <table class="product-table">
+                <thead>
+                    <tr>
+                        <th>Product Name</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Stock</th>
+                        <th>Unit</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="productList"></tbody>
+            </table>
+        </div>
+
+        <a href="owner.html">Back to Owner Dashboard</a>
+    </main>
+
+    
+
+<script>
+    const STORAGE_KEY = "tirumalaProducts";
+
+    const productForm = document.getElementById("productForm");
+    const productList = document.getElementById("productList");
+    const submitButton = productForm.querySelector("button[type='submit']");
+
+    const starterProducts = [
+ {productId:"PRD001",name:"Absolute Black",category:"Black Granite",price:100,quantity:0,unit:"Square Feet"},
+ {productId:"PRD002",name:"Black Granite (Cats Eye)",category:"Black Granite",price:120,quantity:0,unit:"Square Feet"},
+ {productId:"PRD003",name:"Grey Granite",category:"Grey Granite",price:110,quantity:0,unit:"Square Feet"},
+ {productId:"PRD004",name:"White Granite",category:"White Granite",price:130,quantity:0,unit:"Square Feet"},
+ {productId:"PRD005",name:"Red Granite (Rajashree)",category:"Red Granite",price:125,quantity:0,unit:"Square Feet"}
+];
+let products = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+if (!Array.isArray(products) || products.length === 0) {
+ products = starterProducts;
+} else {
+ const allowed = new Set(starterProducts.map(p => p.name.toLowerCase()));
+ products = products.filter(p => allowed.has(String(p.name || "").toLowerCase()));
+ starterProducts.forEach(seed => {
+   if (!products.some(p => p.name.toLowerCase() === seed.name.toLowerCase())) products.push(seed);
+ });
+}
+localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+    let editingId = null;
+
+    // Save products in browser storage
+    function saveProducts() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+    }
+
+    // Generate product ID
+    function generateProductId() {
+        let highestNumber = 0;
+
+        products.forEach(function(product) {
+            const number = Number(product.productId.replace("PRD", ""));
+            if (number > highestNumber) {
+                highestNumber = number;
+            }
+        });
+
+        return "PRD" + String(highestNumber + 1).padStart(3, "0");
+    }
+
+    // Display products in table
+    function displayProducts() {
+        productList.innerHTML = "";
+
+        if (products.length === 0) {
+            const row = document.createElement("tr");
+            const cell = document.createElement("td");
+            cell.colSpan = 6;
+            cell.textContent = "No products available.";
+            row.appendChild(cell);
+            productList.appendChild(row);
+            return;
+        }
+
+        products.forEach(function(product) {
+            const row = document.createElement("tr");
+
+            const values = [
+                product.name,
+                product.category,
+                "₹" + Number(product.price).toFixed(2),
+                product.quantity,
+                product.unit
+            ];
+
+            values.forEach(function(value) {
+                const cell = document.createElement("td");
+                cell.textContent = value;
+                row.appendChild(cell);
+            });
+
+            const actionCell = document.createElement("td");
+
+            const editButton = document.createElement("button");
+            editButton.textContent = "Edit";
+            editButton.type = "button";
+            editButton.onclick = function() {
+                editProduct(product.productId);
+            };
+
+            const deleteButton = document.createElement("button");
+            deleteButton.textContent = "Delete";
+            deleteButton.type = "button";
+            deleteButton.style.marginLeft = "8px";
+            deleteButton.onclick = function() {
+                deleteProduct(product.productId);
+            };
+
+            actionCell.appendChild(editButton);
+            actionCell.appendChild(deleteButton);
+            row.appendChild(actionCell);
+
+            productList.appendChild(row);
+        });
+    }
+
+    // Add or update product
+    productForm.addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        const name = document.getElementById("productName").value.trim();
+        const category = document.getElementById("category").value;
+        const priceInput = document.getElementById("price").value;
+        const quantityInput = document.getElementById("quantity").value;
+        const unit = document.getElementById("unit").value;
+
+        const price = Number(priceInput);
+        const quantity = Number(quantityInput);
+
+        if (!name || !category || !priceInput || !quantityInput || !unit) {
+            alert("Please fill in all fields.");
+            return;
+        }
+
+        if (!Number.isFinite(price) || price <= 0) {
+            alert("Please enter a valid price greater than zero.");
+            return;
+        }
+
+        if (!Number.isInteger(quantity) || quantity < 0) {
+            alert("Stock quantity must be a whole number and cannot be negative.");
+            return;
+        }
+
+        const product = {
+            productId: editingId || generateProductId(),
+            name: name,
+            category: category,
+            price: price,
+            quantity: quantity,
+            unit: unit
+        };
+
+        if (editingId !== null) {
+            const index = products.findIndex(function(item) {
+                return item.productId === editingId;
+            });
+
+            if (index !== -1) {
+                products[index] = product;
+            }
+
+            alert("Product updated successfully!");
+        } else {
+            products.push(product);
+            alert("Product added successfully!");
+        }
+
+        saveProducts();
+        displayProducts();
+
+        productForm.reset();
+        editingId = null;
+        submitButton.textContent = "Add Product";
+    });
+
+    // Edit product
+    function editProduct(productId) {
+        const product = products.find(function(item) {
+            return item.productId === productId;
+        });
+
+        if (!product) return;
+
+        document.getElementById("productName").value = product.name;
+        document.getElementById("category").value = product.category;
+        document.getElementById("price").value = product.price;
+        document.getElementById("quantity").value = product.quantity;
+        document.getElementById("unit").value = product.unit;
+
+        editingId = productId;
+        submitButton.textContent = "Update Product";
+
+        productForm.scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+        });
+    }
+
+    // Delete product
+    function deleteProduct(productId) {
+        if (confirm("Are you sure you want to delete this product?")) {
+            products = products.filter(function(item) {
+                return item.productId !== productId;
+            });
+
+            saveProducts();
+            displayProducts();
+
+            if (editingId === productId) {
+                productForm.reset();
+                editingId = null;
+                submitButton.textContent = "Add Product";
+            }
+
+            alert("Product deleted successfully!");
+        }
+    }
+
+    // Refresh if another tab changes products
+    window.addEventListener("storage", function(event) {
+        if (event.key === STORAGE_KEY) {
+            products = JSON.parse(event.newValue || "[]");
+            displayProducts();
+        }
+    });
+
+    // Show saved products when page opens
+    displayProducts();
+</script>
+
+
+</body>
+</html>

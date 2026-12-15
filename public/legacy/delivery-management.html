@@ -1,0 +1,593 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delivery Management - Tirumala Granite Traders</title>
+
+    <link rel="stylesheet" href="css/transport-manager.css">
+
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #E9EDF2;
+            font-family: Arial, sans-serif;
+        }
+
+        main {
+            width: 100%;
+            min-height: 100vh;
+            padding: 35px 45px;
+            box-sizing: border-box;
+        }
+
+        h1, h2 {
+            color: #172E49;
+        }
+
+        main h1 {
+            margin-bottom: 18px;
+        }
+
+        main > p {
+            margin-top: 0;
+            margin-bottom: 45px;
+            line-height: 1.6;
+        }
+
+        .delivery-container {
+            background: white;
+            padding: 35px;
+            border-radius: 10px;
+            margin-bottom: 40px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .delivery-container h2 {
+            margin-top: 0;
+            margin-bottom: 30px;
+        }
+
+        .delivery-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 9px;
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-size: 15px;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 85px;
+        }
+
+        .delivery-button {
+            margin-top: 25px;
+            padding: 13px 28px;
+            background: #172E49;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .delivery-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .delivery-table th,
+        .delivery-table td {
+            padding: 14px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        .delivery-table th {
+            background: #172E49;
+            color: white;
+        }
+
+        @media(max-width: 650px) {
+            main {
+                padding: 20px;
+            }
+
+            .delivery-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .delivery-container {
+                padding: 18px;
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main>
+    <h1>Delivery Management</h1>
+    <p>Schedule deliveries and assign vehicles and drivers to customer orders.</p>
+
+    <div class="delivery-container">
+        <h2>Assign Delivery</h2>
+
+        <form id="deliveryForm">
+            <div class="delivery-grid">
+
+                <div class="form-group">
+                    <label for="orderId">Order ID</label>
+                    <input type="text" id="orderId"
+                           placeholder="Example: ORD001"
+                           pattern="ORD[0-9]{3,}"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="customerName">Customer Name</label>
+                    <input type="text" id="customerName"
+                           placeholder="Enter customer name"
+                           maxlength="60" required>
+                </div>
+
+            <div class="form-group">
+    <label for="driver">Select Driver</label>
+    <select id="driver" required>
+        <option value="">Select Driver</option>
+    </select>
+</div>
+
+<div class="form-group">
+    <label for="vehicle">Select Vehicle</label>
+    <select id="vehicle" required>
+        <option value="">Select Vehicle</option>
+    </select>
+</div>
+
+                <div class="form-group">
+                    <label for="deliveryDate">Delivery Date</label>
+                    <input type="date" id="deliveryDate" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="deliveryStatus">Delivery Status</label>
+                    <select id="deliveryStatus" required>
+                        <option value="">Select Status</option>
+                        <option value="Pending">Pending</option>
+                        <option value="In Transit">In Transit</option>
+                        <option value="Delivered">Delivered</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+    <label for="route">Select Route</label>
+    <select id="route" required>
+        <option value="">Select Route</option>
+    </select>
+</div>
+
+                <div class="form-group">
+                    <label for="destination">Delivery Address</label>
+                    <textarea id="destination"
+                              placeholder="Enter delivery address"
+                              maxlength="250" required></textarea>
+                </div>
+
+            </div>
+
+            <button type="submit" class="delivery-button">
+                Assign Delivery
+            </button>
+        </form>
+    </div>
+
+    <div class="delivery-container">
+        <h2>Delivery History</h2>
+
+        <table class="delivery-table">
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Driver</th>
+                    <th>Vehicle</th>
+                    <th>Route</th>
+                    <th>Delivery Date</th>
+                    <th>Status</th>
+                    <th>Update Status</th>
+                </tr>
+            </thead>
+
+            <tbody id="deliveryList">
+            </tbody>
+        </table>
+    </div>
+
+    <a href="transport-manager.html">Back to Transport Dashboard</a>
+</main>
+
+<script>
+    const deliveryForm = document.getElementById("deliveryForm");
+    const deliveryList = document.getElementById("deliveryList");
+
+    const ORDER_KEY = "tirumalaOrders";
+    const DELIVERY_KEY = "tirumalaDeliveries";
+
+    const dateInput = document.getElementById("deliveryDate");
+    const orderInput = document.getElementById("orderId");
+    const customerInput = document.getElementById("customerName");
+    const destinationInput = document.getElementById("destination");
+
+    // Set today's date as the minimum delivery date
+    function getTodayString() {
+        const now = new Date();
+
+        return now.getFullYear() + "-" +
+            String(now.getMonth() + 1).padStart(2, "0") + "-" +
+            String(now.getDate()).padStart(2, "0");
+    }
+
+    const today = getTodayString();
+
+    dateInput.min = today;
+    dateInput.value = today;
+
+    // Read customer orders
+    function getOrders() {
+        return JSON.parse(localStorage.getItem(ORDER_KEY) || "[]");
+    }
+
+    // Read saved deliveries
+    function getDeliveries() {
+        return JSON.parse(localStorage.getItem(DELIVERY_KEY) || "[]");
+    }
+    // Load available drivers
+function loadDrivers() {
+    const drivers = JSON.parse(
+        localStorage.getItem("tirumalaDrivers") || "[]"
+    );
+
+    const driverSelect = document.getElementById("driver");
+    driverSelect.innerHTML = '<option value="">Select Driver</option>';
+
+    drivers.filter(driver => driver.status === "Available")
+        .forEach(driver => {
+            const option = document.createElement("option");
+            option.value = driver.name;
+            option.textContent = driver.name + " (" + driver.id + ")";
+            driverSelect.appendChild(option);
+        });
+}
+
+// Load available vehicles
+function loadVehicles() {
+    const vehicles = JSON.parse(
+        localStorage.getItem("tirumalaVehicles") || "[]"
+    );
+
+    const vehicleSelect = document.getElementById("vehicle");
+    vehicleSelect.innerHTML = '<option value="">Select Vehicle</option>';
+
+    vehicles.filter(vehicle => vehicle.status === "Available")
+        .forEach(vehicle => {
+            const option = document.createElement("option");
+            option.value = vehicle.number;
+            option.textContent = vehicle.number;
+            vehicleSelect.appendChild(option);
+        });
+}
+
+
+function loadRoutes() {
+    const routes = JSON.parse(
+        localStorage.getItem("tirumalaRoutes") || "[]"
+    );
+
+    const routeSelect = document.getElementById("route");
+    routeSelect.innerHTML = '<option value="">Select Route</option>';
+
+    routes.filter(route => route.status === "Active")
+        .forEach(route => {
+            const option = document.createElement("option");
+            option.value = route.name;
+            option.textContent = route.name;
+            routeSelect.appendChild(option);
+        });
+}
+
+
+    // Save deliveries
+    function saveDeliveries(deliveries) {
+        localStorage.setItem(DELIVERY_KEY, JSON.stringify(deliveries));
+    }
+
+    // Find an existing order and fill customer details
+    function loadOrderDetails() {
+        const orderId = orderInput.value.trim().toUpperCase();
+
+        if (!orderId) return;
+
+        if (!/^ORD[0-9]{3,}$/.test(orderId)) {
+            alert("Enter a valid Order ID, for example ORD001.");
+            return;
+        }
+
+        const order = getOrders().find(function(item) {
+            return item.orderId === orderId;
+        });
+
+        if (!order) {
+            customerInput.value = "";
+            destinationInput.value = "";
+            alert("Order not found. Please enter an existing customer Order ID.");
+            return;
+        }
+
+        customerInput.value = order.customerName || "";
+        destinationInput.value = order.address || "";
+
+        alert("Order found! Customer details loaded successfully.");
+    }
+
+    // Load order details when leaving the Order ID field
+    orderInput.addEventListener("blur", loadOrderDetails);
+
+    // Display saved delivery history
+    
+function displayDeliveries() {
+    const deliveries = getDeliveries();
+
+    deliveryList.innerHTML = "";
+
+    if (deliveries.length === 0) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+
+        cell.colSpan = 8;
+        cell.textContent = "No delivery records available.";
+
+        row.appendChild(cell);
+        deliveryList.appendChild(row);
+        return;
+    }
+
+    deliveries.forEach(function(delivery, index) {
+        const row = document.createElement("tr");
+
+        [
+            delivery.orderId,
+            delivery.customer,
+            delivery.driver,
+            delivery.vehicle,
+            delivery.route,
+            delivery.date,
+            delivery.status
+        ].forEach(function(value) {
+            const cell = document.createElement("td");
+            cell.textContent = value || "";
+            row.appendChild(cell);
+        });
+
+        const actionCell = document.createElement("td");
+        const statusSelect = document.createElement("select");
+
+        ["Pending", "In Transit", "Delivered", "Cancelled"].forEach(status => {
+            const option = document.createElement("option");
+            option.value = status;
+            option.textContent = status;
+            statusSelect.appendChild(option);
+        });
+
+        statusSelect.value = delivery.status;
+
+        statusSelect.addEventListener("change", function() {
+            updateDeliveryStatus(index, statusSelect.value);
+        });
+
+        actionCell.appendChild(statusSelect);
+        row.appendChild(actionCell);
+
+        deliveryList.appendChild(row);
+    });
+}
+
+function updateDeliveryStatus(index, newStatus) {
+    const deliveries = getDeliveries();
+
+    deliveries[index].status = newStatus;
+    saveDeliveries(deliveries);
+
+    const drivers = JSON.parse(
+        localStorage.getItem("tirumalaDrivers") || "[]"
+    );
+
+    const vehicles = JSON.parse(
+        localStorage.getItem("tirumalaVehicles") || "[]"
+    );
+
+    drivers.forEach(driver => {
+        if (driver.status === "Available" || driver.status === "On Delivery") {
+            const assigned = deliveries.some(d =>
+                d.driver === driver.name &&
+                d.status !== "Delivered" &&
+                d.status !== "Cancelled"
+            );
+
+            driver.status = assigned ? "On Delivery" : "Available";
+        }
+    });
+
+    vehicles.forEach(vehicle => {
+        if (vehicle.status === "Available" || vehicle.status === "On Delivery") {
+            const assigned = deliveries.some(d =>
+                d.vehicle === vehicle.number &&
+                d.status !== "Delivered" &&
+                d.status !== "Cancelled"
+            );
+
+            vehicle.status = assigned ? "On Delivery" : "Available";
+        }
+    });
+
+    localStorage.setItem("tirumalaDrivers", JSON.stringify(drivers));
+    localStorage.setItem("tirumalaVehicles", JSON.stringify(vehicles));
+
+    displayDeliveries();
+    loadDrivers();
+    loadVehicles();
+
+    alert("Delivery status updated successfully!");
+}
+
+    // Assign delivery
+    deliveryForm.addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        const orderId = orderInput.value.trim().toUpperCase();
+        const customer = customerInput.value.trim();
+        const driver = document.getElementById("driver").value;
+        const vehicle = document.getElementById("vehicle").value;
+        const route = document.getElementById("route").value;
+        const date = dateInput.value;
+        const status = document.getElementById("deliveryStatus").value;
+        const destination = destinationInput.value.trim();
+
+        if (!orderId || !customer || !driver || !vehicle ||
+            !route || !date || !status || !destination) {
+            alert("Please fill in all fields.");
+            return;
+        }
+
+        if (!/^ORD[0-9]{3,}$/.test(orderId)) {
+            alert("Enter a valid Order ID, for example ORD001.");
+            return;
+        }
+
+        if (!/^[A-Za-z ]{2,60}$/.test(customer)) {
+            alert("Enter a valid customer name.");
+            return;
+        }
+
+        if (date < getTodayString()) {
+            alert("Delivery date cannot be in the past.");
+            return;
+        }
+
+        // Confirm that the order exists
+        const orders = getOrders();
+
+        const order = orders.find(function(item) {
+            return item.orderId === orderId;
+        });
+
+        if (!order) {
+            alert("This Order ID does not exist in Customer Orders.");
+            return;
+        }
+
+        // Verify customer name
+        if (order.customerName.trim().toLowerCase() !== customer.toLowerCase()) {
+            alert("Customer name does not match the selected Order ID.");
+            return;
+        }
+
+        const deliveries = getDeliveries();
+
+        // Prevent duplicate active delivery assignments
+        const alreadyAssigned = deliveries.some(function(item) {
+            return item.orderId === orderId &&
+                item.status !== "Cancelled";
+        });
+
+        if (alreadyAssigned) {
+            alert("A delivery is already assigned to this Order ID.");
+            return;
+        }
+
+        // Create delivery record
+        const newDelivery = {
+            deliveryId: "DEL" + String(deliveries.length + 1).padStart(3, "0"),
+            orderId: orderId,
+            customer: customer,
+            driver: driver,
+            vehicle: vehicle,
+            route: route,
+            date: date,
+            status: status,
+            destination: destination
+        };
+
+        deliveries.unshift(newDelivery);
+
+// Update driver status
+let drivers = JSON.parse(
+    localStorage.getItem("tirumalaDrivers") || "[]"
+);
+
+drivers.forEach(driver => {
+    if (driver.name === newDelivery.driver) {
+        driver.status = "On Delivery";
+    }
+});
+
+localStorage.setItem("tirumalaDrivers", JSON.stringify(drivers));
+
+// Update vehicle status
+let vehicles = JSON.parse(
+    localStorage.getItem("tirumalaVehicles") || "[]"
+);
+
+vehicles.forEach(vehicle => {
+    if (vehicle.number === newDelivery.vehicle) {
+        vehicle.status = "On Delivery";
+    }
+});
+
+localStorage.setItem("tirumalaVehicles", JSON.stringify(vehicles));
+
+saveDeliveries(deliveries);
+displayDeliveries();
+
+        alert("Delivery assigned successfully!");
+
+        deliveryForm.reset();
+        dateInput.value = getTodayString();
+    });
+
+    // Refresh delivery history if another tab changes it
+    window.addEventListener("storage", function(event) {
+        if (event.key === DELIVERY_KEY) {
+            displayDeliveries();
+        }
+    });
+
+    // Display saved deliveries when page opens
+    displayDeliveries();
+   loadDrivers();
+loadVehicles();
+loadRoutes();
+</script>
+
+
+</body>
+</html>

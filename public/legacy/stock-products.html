@@ -1,0 +1,208 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Products - Tirumala Granite Traders</title>
+    <link rel="stylesheet" href="css/stock-manager.css">
+
+    <style>
+        .products-page {
+            width: 92%;
+            margin: 30px auto;
+        }
+
+        .products-page h1 {
+            color: #172E49;
+            margin-bottom: 15px;
+        }
+
+        .products-page > p {
+            margin-bottom: 30px;
+        }
+
+        .search-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .search-area input {
+            flex: 1;
+            min-width: 220px;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .search-area button,
+        .back-button {
+            padding: 12px 20px;
+            background: #172E49;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        .products-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        .products-table th,
+        .products-table td {
+            padding: 14px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        .products-table th {
+            background: #172E49;
+            color: white;
+        }
+
+        .back-button {
+            display: inline-block;
+            margin-top: 25px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="products-page">
+
+    <h1>Granite Products</h1>
+    <p>View available granite products and their stock information.</p>
+
+    <div class="search-area">
+        <input type="text" id="searchProduct"
+               placeholder="Search by product name or category">
+
+        <button type="button" onclick="searchProducts()">Search</button>
+        <button type="button" onclick="resetProducts()">Reset</button>
+    </div>
+
+    <div class="table-wrapper">
+        <table class="products-table">
+            <thead>
+                <tr>
+                    <th>Product ID</th>
+                    <th>Product Name</th>
+                    <th>Category</th>
+                    <th>Unit</th>
+                    <th>Stock Quantity</th>
+                </tr>
+            </thead>
+            <tbody id="productTableBody"></tbody>
+        </table>
+    </div>
+
+    <a href="stock-manager.html" class="back-button">
+        Back to Stock Dashboard
+    </a>
+
+</div>
+
+<script>
+    const STORAGE_KEY = "tirumalaInventory";
+
+    const defaultProducts = [
+        {id:"PRD001", name:"Absolute Black", category:"Black", unit:"Slabs", stock:50},
+        {id:"PRD002", name:"Black Granite (Cats Eye)", category:"Black", unit:"Slabs", stock:40},
+        {id:"PRD003", name:"Grey Granite", category:"Grey", unit:"Slabs", stock:35},
+        {id:"PRD004", name:"White Granite", category:"White", unit:"Slabs", stock:25},
+        {id:"PRD005", name:"Red Granite (Rajashree)", category:"Red", unit:"Slabs", stock:30}
+    ];
+
+    // Use the Owner's saved inventory when available; otherwise show demo products.
+    function getProducts() {
+        const savedInventory = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        // Keep the Stock Manager's product list aligned with the five varieties
+        // displayed in the Customer catalogue. Match saved stock by PRD ID.
+        if (savedInventory.length > 0) {
+            return defaultProducts.map(product => {
+                const saved = savedInventory.find(item => item.productId === product.id);
+                return saved ? {...product, stock: Number(saved.quantity) || 0} : product;
+            });
+        }
+        return defaultProducts;
+    }
+
+    let products = getProducts();
+
+    function displayProducts(list = products) {
+        const table = document.getElementById("productTableBody");
+        table.innerHTML = "";
+
+        if (list.length === 0) {
+            const row = document.createElement("tr");
+            const cell = document.createElement("td");
+            cell.colSpan = 5;
+            cell.textContent = "No products available.";
+            row.appendChild(cell);
+            table.appendChild(row);
+            return;
+        }
+
+        list.forEach(product => {
+            const row = document.createElement("tr");
+
+            const values = [
+                product.id,
+                product.name,
+                product.category,
+                product.unit,
+                product.stock
+            ];
+
+            values.forEach(value => {
+                const cell = document.createElement("td");
+                cell.textContent = value;
+                row.appendChild(cell);
+            });
+
+            table.appendChild(row);
+        });
+    }
+
+    function searchProducts() {
+        const searchValue = document.getElementById("searchProduct")
+            .value.trim().toLowerCase();
+
+        const filtered = products.filter(product =>
+            product.id.toLowerCase().includes(searchValue) ||
+            product.name.toLowerCase().includes(searchValue) ||
+            product.category.toLowerCase().includes(searchValue)
+        );
+
+        displayProducts(filtered);
+    }
+
+    function resetProducts() {
+        document.getElementById("searchProduct").value = "";
+        displayProducts();
+    }
+
+    displayProducts();
+
+    // Refresh product list when Owner inventory is changed in another tab.
+    window.addEventListener("storage", function(event) {
+        if (event.key === STORAGE_KEY) {
+            products = getProducts();
+            displayProducts();
+        }
+    });
+</script>
+
+</body>
+</html>

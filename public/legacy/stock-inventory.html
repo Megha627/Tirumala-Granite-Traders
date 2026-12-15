@@ -1,0 +1,265 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Inventory - Tirumala Granite Traders</title>
+    <link rel="stylesheet" href="css/stock-manager.css">
+
+    <style>
+        .inventory-page {
+            width: 92%;
+            margin: 30px auto;
+        }
+
+        .inventory-page h1 {
+            color: #172E49;
+            margin-bottom: 15px;
+        }
+
+        .inventory-page > p {
+            margin-bottom: 30px;
+        }
+
+        .search-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 25px 0;
+        }
+
+        .search-area input,
+        .search-area select {
+            padding: 12px;
+            min-width: 200px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .search-area input {
+            flex: 1;
+        }
+
+        .search-area button,
+        .back-button {
+            padding: 12px 20px;
+            background: #172E49;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        .inventory-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        .inventory-table th,
+        .inventory-table td {
+            padding: 14px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        .inventory-table th {
+            background: #172E49;
+            color: white;
+        }
+
+        .status {
+            font-weight: bold;
+        }
+
+        .in-stock { color: green; }
+        .low-stock { color: #b77900; }
+        .out-stock { color: red; }
+
+        .back-button {
+            display: inline-block;
+            margin-top: 25px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="inventory-page">
+
+    <h1>Inventory Management</h1>
+    <p>Check available granite stock and identify products that need replenishment.</p>
+
+    <div class="search-area">
+        <input type="text" id="searchInventory"
+               placeholder="Search by Product ID or Product Name">
+
+        <select id="stockFilter">
+            <option value="">All Stock Status</option>
+            <option value="In Stock">In Stock</option>
+            <option value="Low Stock">Low Stock</option>
+            <option value="Out of Stock">Out of Stock</option>
+        </select>
+
+        <button type="button" onclick="searchInventory()">Search</button>
+        <button type="button" onclick="resetInventory()">Reset</button>
+    </div>
+
+    <div class="table-wrapper">
+        <table class="inventory-table">
+            <thead>
+                <tr>
+                    <th>Product ID</th>
+                    <th>Product Name</th>
+                    <th>Category</th>
+                    <th>Available Stock</th>
+                    <th>Minimum Stock</th>
+                    <th>Unit</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="inventoryTableBody"></tbody>
+        </table>
+    </div>
+
+    <a href="stock-manager.html" class="back-button">
+        Back to Stock Dashboard
+    </a>
+
+</div>
+
+
+<script>
+    const STORAGE_KEY = "tirumalaInventory";
+
+    // Get inventory saved by Owner
+    function getInventory() {
+        return JSON.parse(
+            localStorage.getItem(STORAGE_KEY) || "[]"
+        );
+    }
+
+    let inventory = getInventory();
+
+    // Calculate stock status
+    function getStatus(product) {
+        const stock = Number(product.quantity);
+        const minimum = Number(product.minimumStock);
+
+        if (stock === 0) return "Out of Stock";
+        if (stock <= minimum) return "Low Stock";
+
+        return "In Stock";
+    }
+
+    // Display inventory
+    function displayInventory(list = inventory) {
+        const table = document.getElementById("inventoryTableBody");
+        table.innerHTML = "";
+
+        if (list.length === 0) {
+            const row = document.createElement("tr");
+            const cell = document.createElement("td");
+
+            cell.colSpan = 7;
+            cell.textContent = "No inventory records available.";
+
+            row.appendChild(cell);
+            table.appendChild(row);
+            return;
+        }
+
+        list.forEach(product => {
+            const row = document.createElement("tr");
+
+            const values = [
+                product.productId,
+                product.productName,
+                product.category,
+                product.quantity,
+                product.minimumStock,
+                product.unit
+            ];
+
+            values.forEach(value => {
+                const cell = document.createElement("td");
+                cell.textContent = value ?? "";
+                row.appendChild(cell);
+            });
+
+            const status = getStatus(product);
+            const statusCell = document.createElement("td");
+
+            statusCell.textContent = status;
+            statusCell.className = "status";
+
+            if (status === "In Stock") {
+                statusCell.classList.add("in-stock");
+            }
+
+            if (status === "Low Stock") {
+                statusCell.classList.add("low-stock");
+            }
+
+            if (status === "Out of Stock") {
+                statusCell.classList.add("out-stock");
+            }
+
+            row.appendChild(statusCell);
+            table.appendChild(row);
+        });
+    }
+
+    // Search inventory
+    function searchInventory() {
+        const searchValue = document
+            .getElementById("searchInventory")
+            .value.trim().toLowerCase();
+
+        const selectedStatus =
+            document.getElementById("stockFilter").value;
+
+        const filtered = inventory.filter(product => {
+            const matchesSearch =
+                product.productId.toLowerCase().includes(searchValue) ||
+                product.productName.toLowerCase().includes(searchValue);
+
+            const matchesStatus =
+                selectedStatus === "" ||
+                getStatus(product) === selectedStatus;
+
+            return matchesSearch && matchesStatus;
+        });
+
+        displayInventory(filtered);
+    }
+
+    // Reset search and filter
+    function resetInventory() {
+        document.getElementById("searchInventory").value = "";
+        document.getElementById("stockFilter").value = "";
+
+        displayInventory();
+    }
+
+    // Refresh when Owner changes inventory in another tab
+    window.addEventListener("storage", function(event) {
+        if (event.key === STORAGE_KEY) {
+            inventory = getInventory();
+            displayInventory();
+        }
+    });
+
+    // Initial display
+    displayInventory();
+</script>
+
+
+</body>
+</html>

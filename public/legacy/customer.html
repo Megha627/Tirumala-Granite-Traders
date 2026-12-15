@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Customer Dashboard | Tirumala Granite Traders</title>
+<link rel="stylesheet" href="css/customer.css">
+<style>
+.catalogue { width:92%; margin:28px auto; }
+.catalogue-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:22px; }
+.catalogue .product-card { background:#fff; padding:18px; border-radius:10px; box-shadow:0 2px 8px rgba(0,0,0,.1); }
+.catalogue .product-card img { width:100%; height:190px; object-fit:cover; border-radius:7px; }
+.catalogue button { background:#172E49;color:#fff;border:0;padding:10px 16px;border-radius:5px;cursor:pointer; }
+.modal { display:none; position:fixed; inset:0; background:#0009; align-items:center; justify-content:center; z-index:10; }
+.modal-content { background:#fff; padding:25px; border-radius:10px; width:min(90%,460px); }
+.modal-content img { width:100%; max-height:240px; object-fit:cover; }
+.close { float:right; cursor:pointer; font-size:24px; }
+</style>
+</head><body>
+<aside class="sidebar"><h2>TIRUMALA</h2><p>GRANITE TRADERS</p><nav>
+<a class="active" href="customer.html">Dashboard</a><a href="customer-products.html">Products</a>
+<a href="customer-orders.html">My Orders</a>
+<a href="track-order.html">Track Order</a><a href="customer-profile.html">My Profile</a><a href="index.html" onclick="localStorage.removeItem('tirumalaLoggedIn')">Logout</a>
+</nav></aside>
+<main class="main-content">
+<header><div><h1>Customer Dashboard</h1><p>Welcome to Tirumala Granite Traders</p></div><span>Customer</span></header>
+<section class="welcome"><h2>Welcome!</h2><p>Explore our five granite varieties at clear per-square-foot prices.</p></section>
+<section class="stats"><div class="stat-card"><h3>5</h3><p>Granite Varieties</p></div><div class="stat-card"><h3>₹100</h3><p>Starting Price / sq.ft</p></div><div class="stat-card"><h3>5</h3><p>Available Collections</p></div></section>
+<section class="catalogue"><h2>Our Granite Collection</h2><div class="catalogue-grid" id="catalogueGrid"></div></section>
+</main>
+<div id="productModal" class="modal"><div class="modal-content"><span class="close" onclick="closeProductDetails()">&times;</span><h2 id="modalTitle"></h2><img id="modalImage" alt="Granite"><p id="modalDescription"></p><h3 id="modalPrice"></h3><button onclick="closeProductDetails()">Close</button></div></div>
+<script src="js/customer.js"></script>
+<script>window.location.replace("/customer" + window.location.search);</script>
+</body></html>

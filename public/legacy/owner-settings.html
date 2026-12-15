@@ -1,0 +1,276 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Owner Settings - Tirumala Granite Traders</title>
+    <link rel="stylesheet" href="css/owner.css">
+
+    <style>
+        .settings-page {
+            width: 92%;
+            margin: 30px auto;
+        }
+
+        .settings-page h1 {
+            color: #172E49;
+            margin-bottom: 15px;
+        }
+
+        .settings-page > p {
+            margin-bottom: 30px;
+        }
+
+        .settings-card {
+            background: white;
+            padding: 30px;
+            margin-bottom: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px #00000015;
+        }
+
+        .settings-card h2 {
+            color: #172E49;
+            margin-bottom: 25px;
+        }
+
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .form-group label {
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font: inherit;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 85px;
+        }
+
+        .settings-button {
+            margin-top: 25px;
+            padding: 12px 22px;
+            background: #172E49;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .back-button {
+            display: inline-block;
+            margin: 5px 0 25px;
+            padding: 12px 20px;
+            background: #172E49;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        @media(max-width: 650px) {
+            .settings-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="settings-page">
+
+    <h1>Business Settings</h1>
+    <p>Manage your company information and business preferences.</p>
+
+    <form id="settingsForm">
+
+        <div class="settings-card">
+            <h2>Company Information</h2>
+
+            <div class="settings-grid">
+
+                <div class="form-group">
+                    <label for="companyName">Company Name</label>
+                    <input type="text" id="companyName"
+                           value="Tirumala Granite Traders"
+                           minlength="3" maxlength="100" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="ownerName">Owner Name</label>
+                    <input type="text" id="ownerName"
+                           placeholder="Enter owner name"
+                           pattern="[A-Za-z ]{2,60}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="companyEmail">Company Email</label>
+                    <input type="email" id="companyEmail"
+                           placeholder="example@gmail.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="companyMobile">Contact Number</label>
+                    <input type="tel" id="companyMobile"
+                           pattern="[6-9][0-9]{9}"
+                           maxlength="10" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="gstNumber">GST Number (Optional)</label>
+                    <input type="text" id="gstNumber"
+                           placeholder="Enter GST number"
+                           pattern="[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]">
+                </div>
+
+                <div class="form-group">
+                    <label for="businessType">Business Type</label>
+                    <select id="businessType" required>
+                        <option value="">Select Business Type</option>
+                        <option>Granite Wholesale</option>
+                        <option>Granite Retail</option>
+                        <option>Wholesale and Retail</option>
+                    </select>
+                </div>
+
+                <div class="form-group" style="grid-column: 1 / -1;">
+                    <label for="companyAddress">Business Address</label>
+                    <textarea id="companyAddress"
+                              minlength="5" required></textarea>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="settings-card">
+            <h2>Business Preferences</h2>
+
+            <div class="settings-grid">
+
+                <div class="form-group">
+                    <label for="currency">Currency</label>
+                    <select id="currency" required>
+                        <option value="INR">Indian Rupee (₹)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="unit">Default Measurement Unit</label>
+                    <select id="unit" required>
+                        <option value="">Select Unit</option>
+                        <option>Slabs</option>
+                        <option>Square Feet</option>
+                        <option>Pieces</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="gstEnabled">GST Calculation</label>
+                    <select id="gstEnabled" required>
+                        <option value="Yes">Enabled</option>
+                        <option value="No">Disabled</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <button type="submit" class="settings-button">
+                Save Settings
+            </button>
+
+        </div>
+
+    </form>
+
+    <a href="owner.html" class="back-button">
+        Back to Owner Dashboard
+    </a>
+
+</div>
+
+<script>
+    const settingsForm = document.getElementById("settingsForm");
+
+    const settingFields = [
+        "companyName",
+        "ownerName",
+        "companyEmail",
+        "companyMobile",
+        "gstNumber",
+        "businessType",
+        "companyAddress",
+        "currency",
+        "unit",
+        "gstEnabled"
+    ];
+
+    // Load previously saved settings
+    const savedSettings = JSON.parse(
+        localStorage.getItem("businessSettings") || "null"
+    );
+
+    if (savedSettings) {
+        settingFields.forEach(id => {
+            const field = document.getElementById(id);
+
+            if (savedSettings[id] !== undefined) {
+                field.value = savedSettings[id];
+            }
+        });
+    }
+
+    settingsForm.addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        if (!settingsForm.checkValidity()) {
+            settingsForm.reportValidity();
+            return;
+        }
+
+        const settings = {};
+
+        settingFields.forEach(id => {
+            settings[id] = document.getElementById(id).value.trim();
+        });
+
+        if (!/^[A-Za-z ]{2,60}$/.test(settings.ownerName)) {
+            alert("Please enter a valid owner name.");
+            return;
+        }
+
+        if (!/^[6-9][0-9]{9}$/.test(settings.companyMobile)) {
+            alert("Please enter a valid 10-digit mobile number.");
+            return;
+        }
+
+        localStorage.setItem(
+            "businessSettings",
+            JSON.stringify(settings)
+        );
+
+        alert("Business settings saved successfully!");
+    });
+</script>
+
+</body>
+</html>
