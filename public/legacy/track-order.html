@@ -108,6 +108,10 @@
             text-decoration: none;
         }
 
+        .back-link:hover {
+            color: #D9A441;
+        }
+
         @media(max-width: 550px) {
             .search-box {
                 flex-direction: column;
@@ -183,7 +187,8 @@
 
     </div>
 
-    <a href="customer.html" class="back-link">
+    <!-- Corrected dashboard link -->
+    <a href="./customer-dashboard.html" class="back-link">
         Back to Customer Dashboard
     </a>
 
@@ -203,14 +208,12 @@ function trackOrder() {
     orderDetails.style.display = "none";
     message.textContent = "";
 
-    // Validate Order ID
     if (!/^ORD[0-9]{3,}$/.test(orderId)) {
         message.textContent =
             "Please enter a valid Order ID, such as ORD001.";
         return;
     }
 
-    // Get customer orders
     const orders = JSON.parse(
         localStorage.getItem(ORDER_KEY) || "[]"
     );
@@ -225,7 +228,6 @@ function trackOrder() {
         return;
     }
 
-    // Get delivery records
     const deliveries = JSON.parse(
         localStorage.getItem(DELIVERY_KEY) || "[]"
     );
@@ -234,7 +236,6 @@ function trackOrder() {
         return item.orderId === orderId;
     });
 
-    // Display order information
     document.getElementById("resultId").textContent =
         order.orderId;
 
@@ -253,24 +254,22 @@ function trackOrder() {
     document.getElementById("resultAddress").textContent =
         order.address;
 
-    // Prefer delivery status when a delivery is assigned
     document.getElementById("resultStatus").textContent =
         delivery ? delivery.status : (order.status || "Pending");
 
     orderDetails.style.display = "block";
 }
 
-// Refresh displayed tracking information if another tab changes orders
 window.addEventListener("storage", function(event) {
     if (event.key === ORDER_KEY || event.key === DELIVERY_KEY) {
         const orderId = document.getElementById("orderId").value.trim();
+
         if (orderId) {
             trackOrder();
         }
     }
 });
 </script>
-
 
 </body>
 </html>
