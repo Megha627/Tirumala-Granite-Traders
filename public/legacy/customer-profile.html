@@ -103,6 +103,10 @@
             text-decoration: none;
         }
 
+        .back-link:hover {
+            color: #D9A441;
+        }
+
         #editForm {
             display: none;
         }
@@ -122,15 +126,40 @@
     <p class="subtitle">Tirumala Granite Traders</p>
 
     <div id="viewSection">
+
         <div class="profile-details">
-            <div class="detail"><strong>Full Name:</strong> <span id="viewName"></span></div>
-            <div class="detail"><strong>Email:</strong> <span id="viewEmail"></span></div>
-            <div class="detail"><strong>Mobile:</strong> <span id="viewMobile"></span></div>
-            <div class="detail"><strong>Gender:</strong> <span id="viewGender"></span></div>
-            <div class="detail"><strong>Address:</strong> <span id="viewAddress"></span></div>
+
+            <div class="detail">
+                <strong>Full Name:</strong>
+                <span id="viewName"></span>
+            </div>
+
+            <div class="detail">
+                <strong>Email:</strong>
+                <span id="viewEmail"></span>
+            </div>
+
+            <div class="detail">
+                <strong>Mobile:</strong>
+                <span id="viewMobile"></span>
+            </div>
+
+            <div class="detail">
+                <strong>Gender:</strong>
+                <span id="viewGender"></span>
+            </div>
+
+            <div class="detail">
+                <strong>Address:</strong>
+                <span id="viewAddress"></span>
+            </div>
+
         </div>
 
-        <button type="button" onclick="editProfile()">Edit Profile</button>
+        <button type="button" onclick="editProfile()">
+            Edit Profile
+        </button>
+
     </div>
 
     <form id="editForm">
@@ -170,13 +199,17 @@
         </div>
 
         <button type="submit">Save Changes</button>
-        <button type="button" onclick="cancelEdit()">Cancel</button>
+
+        <button type="button" onclick="cancelEdit()">
+            Cancel
+        </button>
 
     </form>
 
     <p id="message" class="message"></p>
 
-    <a href="customer.html" class="back-link">
+    <!-- Corrected dashboard link -->
+    <a href="./customer-dashboard.html" class="back-link">
         Back to Customer Dashboard
     </a>
 
@@ -191,27 +224,47 @@
     const editForm = document.getElementById("editForm");
 
     function displayProfile() {
+
         if (!customer) {
             viewSection.innerHTML =
                 "<p class='message'>No customer details found. Please register first.</p>";
             return;
         }
 
-        document.getElementById("viewName").textContent = customer.name;
-        document.getElementById("viewEmail").textContent = customer.email;
-        document.getElementById("viewMobile").textContent = customer.mobile;
-        document.getElementById("viewGender").textContent = customer.gender;
-        document.getElementById("viewAddress").textContent = customer.address;
+        document.getElementById("viewName").textContent =
+            customer.name || "";
+
+        document.getElementById("viewEmail").textContent =
+            customer.email || "";
+
+        document.getElementById("viewMobile").textContent =
+            customer.mobile || "";
+
+        document.getElementById("viewGender").textContent =
+            customer.gender || "";
+
+        document.getElementById("viewAddress").textContent =
+            customer.address || "";
     }
 
     function editProfile() {
+
         if (!customer) return;
 
-        document.getElementById("customerName").value = customer.name;
-        document.getElementById("email").value = customer.email;
-        document.getElementById("mobile").value = customer.mobile;
-        document.getElementById("gender").value = customer.gender;
-        document.getElementById("address").value = customer.address;
+        document.getElementById("customerName").value =
+            customer.name || "";
+
+        document.getElementById("email").value =
+            customer.email || "";
+
+        document.getElementById("mobile").value =
+            customer.mobile || "";
+
+        document.getElementById("gender").value =
+            customer.gender || "";
+
+        document.getElementById("address").value =
+            customer.address || "";
 
         viewSection.style.display = "none";
         editForm.style.display = "block";
@@ -223,6 +276,7 @@
     }
 
     editForm.addEventListener("submit", function(event) {
+
         event.preventDefault();
 
         const name = document.getElementById("customerName").value.trim();
