@@ -164,7 +164,7 @@ button:hover {
 /* STOCK TABLE */
 .stock-table {
     margin-top: 35px;
-    background: white;
+    background: pink;
     padding: 25px;
     border-radius: 12px;
     overflow-x: auto;
