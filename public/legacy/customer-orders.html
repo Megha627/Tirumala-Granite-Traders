@@ -192,8 +192,9 @@
                         type="number"
                         id="orderQuantity"
                         min="1"
+                        max="200"
                         step="1"
-                        placeholder="Enter quantity"
+                        placeholder="Enter quantity (1-200)"
                         required>
                 </div>
 
@@ -392,10 +393,10 @@ orderForm.addEventListener("submit", function(event) {
         return;
     }
 
-    // Quantity validation
-    if (!Number.isInteger(quantity) || quantity <= 0) {
+    // Quantity validation: minimum 1, maximum 200
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 200) {
 
-        alert("Enter a valid positive whole-number quantity.");
+        alert("Quantity must be a whole number between 1 and 200.");
         return;
     }
 
