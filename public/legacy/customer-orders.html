@@ -187,14 +187,14 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="orderQuantity">Quantity (7–200 sq.ft)</label>
+                    <label for="orderQuantity">Quantity (8-200 sq.ft)</label>
                     <input
                         type="number"
                         id="orderQuantity"
-                        min="7"
+                        min="8"
                         max="200"
                         step="1"
-                        placeholder="Enter quantity (7-200)"
+                        placeholder="Enter quantity (8-200)"
                         required>
                 </div>
 
@@ -393,10 +393,10 @@ orderForm.addEventListener("submit", function(event) {
         return;
     }
 
-    // Quantity validation: minimum 7, maximum 200
-    if (!Number.isInteger(quantity) || quantity < 7 || quantity > 200) {
+    // Quantity validation: minimum 8, maximum 200
+    if (!Number.isInteger(quantity) || quantity < 8 || quantity > 200) {
 
-        alert("Quantity must be a whole number between 7 and 200 square feet.");
+        alert("Quantity must be a whole number between 8 and 200 square feet.");
         return;
     }
 
